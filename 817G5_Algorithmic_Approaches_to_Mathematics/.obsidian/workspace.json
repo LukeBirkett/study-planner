@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "9008d00d89baf60f",
+        "id": "514bab303c7b475e",
         "type": "tabs",
         "children": [
           {
-            "id": "a0d500010d9e79b0",
+            "id": "4ff822fe478ca67c",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Weeks/Week_6/Calculus.md",
+                "file": "Weeks/Week_7/Optimisation_1.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Calculus"
+              "title": "Optimisation_1"
             }
           }
         ]
@@ -189,11 +189,22 @@
       "bases:Create new base": false
     }
   },
-  "active": "a0d500010d9e79b0",
+  "active": "4ff822fe478ca67c",
   "lastOpenFiles": [
-    "Weeks/Week_6/Files/Calculus_cheatsheet.pdf",
-    "Weeks/Week_6/Calculus.md",
+    "Weeks/Week_7/Files/Vector_calculus_week7.pdf",
     "Weeks/Week_7/Optimisation_1.md",
+    "Weeks/Week_7/Files/Screenshots/tunnel_example.png",
+    "Weeks/Week_7/Files/Calculus2_cheatsheet.pdf",
+    "Weeks/Week_7/Files/Screenshots/partial_Deriviate_basis.png",
+    "Weeks/Week_7/Files/Screenshots/cross_section_2_fixed.png",
+    "Weeks/Week_7/Files/Screenshots/cross_section_1.png",
+    "Weeks/Week_7/Files/Screenshots/contour_plot.png",
+    "Weeks/Week_7/Files/Screenshots/3d_2_vars.png",
+    "Weeks/Week_7/Files/Screenshots/Pasted image 20261127161756.png",
+    "Weeks/Week_7/Files/Screenshots/Pasted image 20261127183706.png",
+    "Weeks/Week_7/Files/Intro to optimisation.pdf",
+    "Weeks/Week_6/Calculus.md",
+    "Weeks/Week_6/Files/Calculus_cheatsheet.pdf",
     "Weeks/Week_8/Optimisation_2.md",
     "Weeks/Week_8/Files/Vector calculus week 8.pdf",
     "Weeks/Week_8/Files/Screenshots",
@@ -202,19 +213,8 @@
     "Weeks/Week_8",
     "Weeks/Week_5/Linear_Algebra_3.md",
     "Weeks/Week_7/Files/Lab/Dataset_regression.jl",
-    "Weeks/Week_7/Files/Lab/Lagrangians_vectorcalc.jl",
-    "Weeks/Week_7/Files/Calculus2_cheatsheet.pdf",
-    "Weeks/Week_7/Files/Vector_calculus_week7.pdf",
     "Weeks/Week_6/Files/cascading_number_line.png",
     "Weeks/Week_6/Files/product_rule_geometric.png",
-    "Weeks/Week_6/Files/nudging_geometry.png",
-    "Weeks/Week_6/Files/screenshots/calc_car_position_time.png",
-    "Weeks/Week_6/Files/screenshots/derivative_slope.png",
-    "Weeks/Week_6/Files/screenshots/derivative_tangent.png",
-    "Weeks/Week_6/Files/screenshots/rectangle_multiplication.png",
-    "Weeks/Week_6/Files/screenshots/function_scaling.png",
-    "Weeks/Week_6/Files/screenshots/function_additive.png",
-    "Weeks/Week_6/Files/screenshots/diff_mapping.png",
     "Weeks/Week_1/Linear_Algebra_1.md",
     "Weeks/Week_2/Programming.md",
     "Weeks/Week_3/Linear_Algebra_2.md",
