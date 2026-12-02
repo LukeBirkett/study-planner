@@ -1,0 +1,5 @@
+- Complete weeks 7, 8, 9 and then come back to the cheatsheet. 
+- Take full notes of all cheatsheets
+	- This includes direct parsing of the cheatsheet to markdown. This is so agents or LLMs can read it better
+	- Personal notes intra the parsed copy
+- Complete Week 5 (?) on Probability and Statistics

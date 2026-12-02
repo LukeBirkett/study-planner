@@ -544,4 +544,5 @@ After these, the notebooks set are for for the rest of the course (weeks 7, 8, 9
 - Finally, another Comp Thinking section on Optimisation:
 	- [2.9 Optimisation](https://computationalthinking.mit.edu/Fall24/data_science/optimization/)
 ---
-# 3B1B
+# Cheatsheet
+### 1.1 Quadratic Form
