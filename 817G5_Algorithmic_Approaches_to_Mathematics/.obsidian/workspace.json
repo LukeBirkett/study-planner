@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "TODO.md",
+                "file": "Weeks/Week_7/Optimisation_1.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "TODO"
+              "title": "Optimisation_1"
             }
           }
         ]
@@ -83,7 +83,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 313.4665222167969
+    "width": 313.4665222167969,
+    "collapsed": true
   },
   "right": {
     "id": "622efa4922ff550b",
@@ -190,10 +191,12 @@
   },
   "active": "76535c2293b670e4",
   "lastOpenFiles": [
-    "Weeks/Week_8/Optimisation_2.md",
-    "TODO.md",
-    "Weeks/Week_7/Files/Calculus2_cheatsheet.pdf",
+    "Weeks/Week_6/Calculus.md",
     "Weeks/Week_7/Optimisation_1.md",
+    "Weeks/Week_6/Files/labs/Week_6_all backup 1.jl",
+    "TODO.md",
+    "Weeks/Week_8/Optimisation_2.md",
+    "Weeks/Week_7/Files/Calculus2_cheatsheet.pdf",
     "Weeks/Week_7/Files/Vector_calculus_week7.pdf",
     "Weeks/Week_7/Files/Screenshots/tunnel_example.png",
     "Weeks/Week_7/Files/Screenshots/partial_Deriviate_basis.png",
@@ -204,7 +207,6 @@
     "Weeks/Week_7/Files/Screenshots/Pasted image 20261127161756.png",
     "Weeks/Week_7/Files/Screenshots/Pasted image 20261127183706.png",
     "Weeks/Week_7/Files/Intro to optimisation.pdf",
-    "Weeks/Week_6/Calculus.md",
     "Weeks/Week_6/Files/Calculus_cheatsheet.pdf",
     "Weeks/Week_8/Files/Vector calculus week 8.pdf",
     "Weeks/Week_8/Files/Screenshots",
@@ -212,7 +214,6 @@
     "Weeks/Week_8/Files",
     "Weeks/Week_8",
     "Weeks/Week_5/Linear_Algebra_3.md",
-    "Weeks/Week_7/Files/Lab/Dataset_regression.jl",
     "Weeks/Week_6/Files/cascading_number_line.png",
     "Weeks/Week_6/Files/product_rule_geometric.png",
     "Weeks/Week_1/Linear_Algebra_1.md",

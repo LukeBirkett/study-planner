@@ -19,7 +19,7 @@ There is a lot of mathematical theory on optimisation. This covers when an optim
 - [Optimisation Textbook](https://web.stanford.edu/~boyd/vmls/vmls.pdf)
 [3B1B Calculus Series](https://www.3blue1brown.com/?topic=calculus) (6,7,8,14)
 - [ ] [What's so special about Euler's number e?](https://www.3blue1brown.com/?topic=calculus&lesson=eulers-number)
-- [ ] [Implicit differentiation, what's going on here?](https://www.3blue1brown.com/?topic=calculus&lesson=implicit-differentiation)
+- [x] [Implicit differentiation, what's going on here?](https://www.3blue1brown.com/?topic=calculus&lesson=implicit-differentiation)
 - [ ] [Limits and the definition of derivatives](https://www.3blue1brown.com/?topic=calculus&lesson=limits)
 - [x] [Taylor series](https://www.3blue1brown.com/?topic=calculus&lesson=taylor-series)
 
@@ -531,18 +531,425 @@ What have we done? We've extrapolated a function because we don't know what the 
 
 ---
 # Lab
-First:
-- Do extensions from Week 6 labs (vector/multivariate calc)
--  Also do Comp Thinking section Auto Diff from last week
-	- [A Quick Introduction to AD for Scientists](https://mitmath.github.io/18S096SciML/lecture7/ad)
-	- [What is Automatic Differentiation](https://www.youtube.com/watch?v=wG_nF1awSSY)
-	- [Intro to Computational Thinking; Section 1.3 Automatic Differentiation](https://computationalthinking.mit.edu/Fall22/images_abstractions/transformations_and_autodiff/)
+1. [[#Week 6 Extension on Vector/Multivariate Calc]]
+2. [[#Week 6 AutoDiff]]
+3. [[#Week 7 Content]]
+## Week 6 Extension on Vector/Multivariate Calc
+1. [[#Pre-Study Implicit Differentiation, 3B1B]]
+2. [[#Optional Extension Multivariate Finite Differences]]
+	- [[#Jacobian Refresher]]
+	- [[#Vector-Valued Multivariate Function]]
+	- [[#Code Implementation]]
+	- [[#Why is a Jacobian useful? (Intuition)]]
+	- [[#Neural Networks & Optimization (Gradient Descent)]]
+	- [[#Linear Approximation & Control]]
+	- [[#Julia Question Applying "Reverse Engineering" Linear Approximation ($J(x) ,w approx b$)]]
+		- [[#Diagnosing the Jacobian Matrix]]
+	- [[#What is a Jacobian Matrix?]]
+### Pre-Study: Implicit Differentiation, 3B1B
+With **single-variable input/output functions** like $y = f(x)$, the independent variable ($x$) produces $y$. With derivatives, we are looking at how changes to $x$ impact $y$. 
 
+With $S(x, y) = x^2 + y^2$, both $x$ and $y$ are inputs to $x$ and the output is fixed, e.g. $x^2 + y^2 = 25$.
+
+If we try and look at how changes in $x% impacts $y$ then we run into a problem: 
+- Pick an input: $x = 3$. 
+- Solve for $y$: $3^2 + y^2 = 25 \implies y^2 = 16 \implies y = \mathbf{+4}$ **or** $y = \mathbf{-4}$.
+
+A single $x$-value produces **two** different $y$-values. It fails the vertical line test and is not a well-defined single function of $x$. 
+
+Instead, $x$ and $y$ are "interdependent values",  $x^2 + y^2 = 25$ is a **constraint** (a relationship) that keeps points $(x, y)$ glued onto a circle of radius $5$. Neither variable is "in charge" as the sole input.
+- if you are standing on the circle—say at $(3, 4)$—and you nudge $x$ slightly by $dx$, $y$ is forced to nudge by a specific $dy$ so that $x^2 + y^2$ stays locked at $25$.
+---
+Implicit differentiation is a direct application of the **multivariable partial derivatives**: 
+1. Treat the left side as a 2-input scalar function: $S(x, y) = x^2 + y^2$.
+2. For any tiny nudges $(dx, dy)$, the total change in $S$ is:
+$$dS = \frac{\partial S}{\partial x}dx + \frac{\partial S}{\partial y}dy = 2x\,dx + 2y\,dy$$
+3. Because the circle requires $S(x, y)$ to stay constant at $25$, its total change must be zero ($dS = 0$):
+$$2x\,dx + 2y\,dy = 0 \implies \frac{dy}{dx} = -\frac{x}{y}$$
+Even though $y$ isn't globally a function of $x$, treating $S(x, y)$ as a 2-input function whose output is frozen at $25$ immediately reveals the exact slope $-\frac{x}{y}$ at any point on the circle
+
+---
+### Optional Extension: Multivariate Finite Differences
+
+#### Jacobian Refresher
+The purpose of this extension is to understand how multivariate derivatives work. In doing so, we will make a Jacobian (i.e. multivariate derivative) in code.
+- _A multivariate function is one that has multiple inputs_
+- _A vector-valued function has multiple outputs_
+
+Recall, that scalar derivatives took the form: 
+$$\frac{\mathrm{d} f}{\mathrm{d} x}(x) \approx \frac{f(x + \Delta x) - f(x)}{\Delta x}.$$
+To consider multivariate, vector-valued functions, have the input $x$ as a vector and the output $f(x)$ is also a vector.  We can denote $f_i(x)$ as the $i^{th}$ entry of the ouput and $x_j$ as the $j^{th}$ entry of the input. 
+
+This gives us a Jacobian Multidimensional derivative: 
+$$\frac{\mathrm{d f}}{\mathrm{d}x} = \begin{bmatrix}
+\frac{\mathrm{d f_1}}{\mathrm{d}x_1} & \frac{\mathrm{d f_1}}{\mathrm{d}x_2}, \dots, 
+\frac{\mathrm{d f_1}}{\mathrm{d}x_m}
+\\
+\frac{\mathrm{d f_2}}{\mathrm{d}x_1} & \frac{\mathrm{d f_2}}{\mathrm{d}x_2} , \dots, 
+\frac{\mathrm{d f_2}}{\mathrm{d}x_m}
+\\
+\vdots & \vdots \\
+\frac{\mathrm{d f_n}}{\mathrm{d}x_1} & \frac{\mathrm{d f_n}}{\mathrm{d}x_2} , \dots, 
+\frac{\mathrm{d f_n}}{\mathrm{d}x_m}
+\end{bmatrix}.$$
+
+It is important to understand that this is value-vector function. The input vector $x = (x_1, x_2, \dots, x_m)$ is the **exact same set of input variables** for every single row. What changes from row to row is **which output component function** ($f_1, f_2, \dots, f_n$) is using those inputs as a vector-valued function $f(x)$.
+- **$m$ columns** = $m$ input variables ($x_1, x_2, \dots, x_m$)
+- **$n$ rows** = $n$ output components ($f_1, f_2, \dots, f_n$)
+----
+Think of a vector-valued function $f(x)$ not as one mysterious black box, but as **$n$ separate scalar functions bundled into a list**, all sharing the exact same vector of inputs $x = \begin{bmatrix} x_1, x_2, \dots, x_m \end{bmatrix}^T$
+- Each of these matrix entries is like a scalar derivative. It's the effect on the $i^{th}$ output if you apply a small perturbation to the $j^{th}$ input.
+$$f(x) = \begin{bmatrix} f_1(x_1, x_2, \dots, x_m) \\ f_2(x_1, x_2, \dots, x_m) \\ \vdots \\ f_n(x_1, x_2, \dots, x_m) \end{bmatrix}$$
+---
+Because each output $f_i$ can be affected by _any_ of the inputs $x_j$, the Jacobian is just a bookkeeping table answering **"How sensitive is output row $i$ to input column $j$?"**:
+$$\frac{\mathrm{d}f}{\mathrm{d}x} = \begin{bmatrix} \dfrac{\partial f_1}{\partial x_1} & \dfrac{\partial f_1}{\partial x_2} & \cdots & \dfrac{\partial f_1}{\partial x_m} \\ \dfrac{\partial f_2}{\partial x_1} & \dfrac{\partial f_2}{\partial x_2} & \cdots & \dfrac{\partial f_2}{\partial x_m} \\ \vdots & \vdots & \ddots & \vdots \\ \dfrac{\partial f_n}{\partial x_1} & \dfrac{\partial f_n}{\partial x_2} & \cdots & \dfrac{\partial f_n}{\partial x_m} \end{bmatrix} \begin{matrix} \leftarrow \text{How } f_1 \text{ changes as each input } x_j \text{ changes} \\ \leftarrow \text{How } f_2 \text{ changes as each input } x_j \text{ changes} \\ \\ \leftarrow \text{How } f_n \text{ changes as each input } x_j \text{ changes} \end{matrix}$$
+- **Move across a row:** You stay on the **same output function** $f_i$ and test nudging each input $x_1, x_2, \dots, x_m$ one by one.
+- **Move down a column:** You hold the **same input nudge** $\Delta x_j$ fixed and look at how that single input nudge ripples across all $n$ outputs ($f_1, f_2, \dots, f_n$) simultaneously.
+---
+#### Vector-Valued Multivariate Function
+A vector-valued multivariate function is really simple. It is literally just a function with mutliplier layers. This can be demonstated in Julia using a 1D `Vector` within a function: 
+```
+mf(x) = [x[1]^2 + sin(x[2]), x[3]*x[2], x[2]^3 + 1]
+```
+- `mf(x)` is literally a function that takes a 3-element vector `x` in and returns a 3-element vector out
+- The input `x` is a vector with **3 elements**: `x[1]`, `x[2]`, and `x[3]`
+- Because the formulas depend on more than one input variable, the function is _multivariate_.
+- Instead of returning a single number (a scalar), `mf(x)` returns a **3-element Julia `Vector`** containing three separate scalar formulas ($f_1, f_2, f_3$):
+	- **Element 1 ($f_1$):** `x[1]^2 + sin(x[2])` $\longrightarrow x_1^2 + \sin(x_2)$
+	- **Element 2 ($f_2$):** `x[3]*x[2]` $\longrightarrow x_3 x_2$
+	- **Element 3 ($f_3$):** `x[2]^3 + 1` $\longrightarrow x_2^3 + 1$
+
+> **(Thinking ahead)** Since `mf` has **3 outputs** ($f_1, f_2, f_3$) and **3 inputs** (`x[1]`, `x[2]`, `x[3]`), its Jacobian will be a $3 \times 3$ matrix: $$J(x) = \begin{bmatrix} 2x_1 & \cos(x_2) & 0 \\ 0 & x_3 & x_2 \\ 0 & 3x_2^2 & 0 \end{bmatrix}$$
+
+---
+#### Code Implementation
+The following function is **function factory** (higher-order function). Instantiation starts by passing a step size `Δx`, and it builds and returns a custom differentiation operator `D` that can turn any vector-valued function `f` into its Jacobian function `fd_Jacobian(x)`. 
+```
+function multivariate_fd_operator(Δx::Number)
+	function perturbation(i,n)
+		pert = zeros(n)
+		pert[i] = Δx
+		return pert
+	end
+
+	function fd_of_column(f::Function, x, j)
+		m = length(x)
+		y = (f(x + perturbation(j,m)) - f(x))./Δx 
+		return y
+	end
+	
+	function D(f::Function)
+		fd_Jacobian(x) = hcat((fd_of_column(f,x, j) for j in 1:length(x))...) 
+
+	return D
+end
+```
+---
+##### 1. `perturbation(i, n)` — Builds the single-axis nudge vector
+- Creates a vector of `n` zeros and puts `Δx` at index `i`
+- To find a partial derivative $\frac{\partial f}{\partial x_j}$, we can only nudge **one** input variable at a time while holding all other inputs completely still.
+-  If `n = 3`, `i = 2`, and `Δx = 0.001`, this returns `[0.0, 0.001, 0.0]`
+	- Uses Δx as a global function variable. 
+---
+##### 2. `fd_of_column(f::Function, x, j)` — Computes column `j` of the Jacobian
+-  `x + perturbation(j, m)` creates the nudged input vector where only `x[j]` moved by `Δx`
+- Note, this is row wise, the `j` is controlled by a loop in function `D`
+- `f(x + perturbation(j, m)) - f(x)` subtracts the original output vector from the nudged output vector, giving a vector of changes $[\Delta f_1, \Delta f_2, \dots, \Delta f_n]$.
+- `./ Δx` uses Julia's dot-broadcasting to divide **every element** in that vector by `Δx`.
+- **`f(x)` outputs all $n$ functions** ($f_1, f_2, f_3$) at once. Since different functions live on **different rows** (Row 1 = $f_1$, Row 2 = $f_2$, Row 3 = $f_3$), the vector `y` has one entry for each row—meaning it spans top-to-bottom down a single column.
+- **Result:** A single column vector representing column `j` of the Jacobian:
+$$\begin{bmatrix} \frac{\partial f_1}{\partial x_j} \\ \frac{\partial f_2}{\partial x_j} \\ \vdots \\ \frac{\partial f_n}{\partial x_j} \end{bmatrix}$$
+---
+##### 3. `D(f::Function)` — Glues all columns into the full Jacobian matrix
+- Takes your target function `f` (such as `mf`) and defines and returns a brand-new function `fd_Jacobian(x)` that evaluates the full Jacobian matrix at any point `x`.
+- `(fd_of_column(f, x, j) for j in 1:length(x))` is a generator that loops `j` from `1` to `m`, producing one column vector for each input variable.
+- `...` (splatting) unpacks that sequence of column vectors so they are passed as individual arguments into
+- `hcat(col_1, col_2, ..., col_m)` (horizontal catenation) stacks those column vectors side-by-side from left to right into an $n \times m$ matrix.
+---
+#### Why is a Jacobian useful? (Intuition)
+In single-variable calculus, a derivative lets you approximate a curve with a straight tangent line near a point $x$:
+$$f(x + \Delta x) \approx f(x) + \frac{\mathrm{d}f}{\mathrm{d}x}(x)\,\Delta x$$
+In multiple dimensions, you replace the single number $\Delta x$ with a small input nudge vector $v$, and you replace the single slope $\frac{\mathrm{d}f}{\mathrm{d}x}$ with the Jacobian matrix $J = \frac{\mathrm{d}f}{\mathrm{d}x}$:
+$$f(x + v) \approx f(x) + J v$$
+Imagine $x$ represents the joint angles of a robot arm or a massive matrix of neural network weights, and $f(x)$ is the $(X, Y, Z)$ position of the robot's hand. `mf(x)` is full of messy sines, cosines, and cubes, so solving $f(x + v) - f(x) = b$ directly with algebra is painful or impossible.
+
+Because we know $f(x + v) - f(x) \approx J v$, we can swap the hard nonlinear problem for a simple system of linear equations:
+$$J v = b \quad , \quad \frac{\mathrm{d} f}{\mathrm{d} x}v = b$$
+- We know $J$ as the Jacobian at the current position
+- We can select some $b$ vector as a small, desired change in the outputs, e.g. `[-0.1, -0.1, -0.1]`
+- You **solve** for $v$ using linear algebra (in Julia, `w = J \ b`), which tells you the exact recipe of small nudges to apply to $x_1, x_2, x_3$ to steer the outputs where you want them.
+#### Neural Networks & Optimization (Gradient Descent)
+Consider a specific case where the function has **many inputs** (millions of neural network weights $x$) and **only 1 output** (the training error/loss $f(x)$):
+- As there is only 1 ouput, the Jacobian has only 1 row (making it a row vector representing the gradient $\nabla f^T$)
+- Multiplying that row vector by your weight nudge $v$ gives the predicted change in error: $\Delta \text{Loss} \approx J v$.
+- If you set your nudge $v$ to point in the **opposite direction** of $J$ (i.e., $v = -\eta J^T$ for some small learning rate $\eta > 0$), then $J v = -\eta \Vert{}J\Vert{}^2$, which is guaranteed to be **negative**.
+- A negative change in loss means the error went down—which is literally how gradient descent trains neural networks.
+
+To clarify, $x$ is the neural network weights, $v$ is the updated (learning) nudge applied to them. 
+
+> The notebook sets $v \propto -\frac{\mathrm{d}f}{\mathrm{d}x}$ (in standard ML notation, $v = -\eta \nabla f(x)$), it is calculating **how much to adjust each weight**—and then the network actually updates its weights via $x \leftarrow x + v$.
+
+---
+#### Linear Approximation & Control
+The Jacobian matrix $J(x)$ acts as a local linear model of a nonlinear function $f(x)$, giving us two major shortcuts when working with small input changes (nudges) $v$.
+##### 1. Forward Prediction (Approximating Output Changes)
+**Exact change:** Computing `mf(x + v) - mf(x)` gives the exact change in the output vector ($\Delta f$) after nudging the inputs $x$ by $v$:
+$$\text{mf}(x + v) - \text{mf}(x) = \begin{bmatrix} f_1(x + v) - f_1(x) \\ f_2(x + v) - f_2(x) \\ f_3(x + v) - f_3(x) \end{bmatrix} = \begin{bmatrix} \Delta f_1 \\ \Delta f_2 \\ \Delta f_3 \end{bmatrix}$$
+From here, we can noted that (for a small nudge $v$) multiplying the Jacobian at $x$ by $v$ closely approximates that exact change without needing to re-evaluate the full nonlinear function `mf` at the new point, i.e. computationally cheaper as we don't run the function again:
+$$\text{mf}(x + v) - \text{mf}(x) \approx J(x)\,v$$
+##### 2. Reverse Engineering (Choosing Input Nudges)
+Because $J(x)\,v \approx \Delta f$ is a simple linear matrix equation, we can work backward to find the exact input nudge $v$ required to produce a desired small change $b$ in the outputs by solving $J(x)\,v = b$ (in Julia: `v = J(x) \ b`).
+
+> Think of $b$ not as the output value itself, but as the **change you want to make to the current output** ($b = \Delta f$). A good example is moving a robot arm from say $(10, 5)$  $0.1$cm right and $0.2$cm down, this has a desired change vector $b = \begin{bmatrix} +0.1 \\ -0.2 \end{bmatrix}$
+> 
+> Because $f(x + v) - f(x) \approx J(x)\,v$, you plug your desired change $b$ into the left side and solve $J(x)\,v = b$ for $v$. That tells you the exact motor nudges $v = [\Delta \theta_1, \Delta \theta_2]$ needed to move the gripper by $[+0.1, -0.2]$
+
+**Neural network application:** When $x$ represents model weights and $f(x)$ is a single scalar loss function, $J(x)$ reduces to a single row vector (the gradient). Nudging the weights in the opposite direction ($v \propto -J(x)^T$) guarantees a negative change in loss ($\Delta f < 0$), reducing training error.
+
+> Note, Neural Networks are special example of this where you don't pick a taget $b$. It is not directly analogous to the above example which we call "**exact target steering**" ($Jv = b$), which is specifically used when we have have multiple outputs and want a specific change vector.
+> 
+> In a neural network, $f(x)$ is the **loss function** (a single number measuring error), and $x$ is a vector of millions of weights. 
+> 
+> Because of this the Jacobian $J(x)$ is just **1 row wide and millions of columns long**. There is just one function and each learned weight in the NN is column which can be differentiated against. 
+> 
+> $J(x)\,v = b$ cann't be uniquely solved anymore. There is just 1 equation with millions of unknowns leading to infinitely many solutions of weight combinations. Because you only have **1 equation constraining millions of knobs**, there is no single "right" answer for $v$. Note, the shape of the Jacobian matrix ($n$ rows by $m$ columns) tells you the exact balance between **constraints** (equations you must satisfy) and **degrees of freedom** (knobs you can turn):
+> - **Rows ($n$) = Constraints:** Each output function $f_i$ gives you one target equation that your nudge vector $v$ has to satisfy.
+> - **Columns ($m$) = Degrees of freedom:** Each input variable $x_j$ is an independent knob you are allowed to turn.
+> 
+> When the matrix is wide ($m > n$), you have **more knobs than equations**, leaving leftover degrees of freedom—so infinitely many different input combinations achieve the exact same outcome. Is the matrix shape is:
+> - **Square** ($n = m$), there are equal knobs and equations, one unique route.
+> - **Wide** ($m > n$), More knobs than equations, Infinitely many routes. 
+> - **Tall** ($n > m$), Fewer knobs than equations, Usually no exact route, not enough control, usually settle for closest possible.  $$\underbrace{J(x)}_{(1 \times m)} \;\underbrace{v}_{(m \times 1)} = \underbrace{b}_{(1 \times 1)}$$Also with NN we don't tend to desire a certain level of reduction in the loss, we just want **$\Delta \text{Loss} < 0$** (smoothly and reliably). Instead of solving for $b$, we compute a predicted change in loss from the dot product $\Delta \text{Loss} \approx J(x)\,v$.
+> 
+> To guarantee this dot product is negative, we set our weight update vector $v$ to point in the **exact opposite direction** of the Jacobian, scaled by a small positive learning rate $\eta$ (e.g., `0.001`): $$v = -\eta \, J(x)^T$$(Note: We transpose $J(x)$ from a $1 \times m$ row into an $m \times 1$ column so its shape matches the weight vector $x$. $J(x)$ is a flat **row** ($1 \times m$), while the weights $x$ and weight updates $v$ are upright **columns** ($m \times 1$).)
+> 
+> **Why the loss is guaranteed to drop:** Substituting $v = -\eta \, J(x)^T$ back into our linear approximation gives: $$\Delta \text{Loss} \approx J(x)\big(-\eta \, J(x)^T\big) = -\eta \, \Vert{}J(x)\Vert{}^2$$ Because $\eta$ is a scalar and $\eta > 0$ and the squared magnitude $\Vert{}J(x)\Vert{}^2$ is always positive (unless the gradient is already zero), $\Delta \text{Loss}$ is **guaranteed to be negative**—meaning the loss goes down on every small step.
+---
+#### Julia Question Applying "Reverse Engineering" Linear Approximation ($J(x)\,w \approx b$)
+
+> Use linear algebra to find a vector `w` such that each component of `mf(x + w)` is smaller than `mf(x)` by an approximately equal amount. 
+
+e.g. `mf(x + w) - mf(x) ≈ [-0.1,-0.1,-0.1]`
+
+That is to say, we want the output of every component of `mf(x)` to drop by an **approximately equal, small amount**.
+
+Because the Jacobian is a _local_ linear approximation (a flat tangent plane approximating a curved surface), it is only accurate if the step $w$ is very small. If we tried a large drop like `[-0.1, -0.1, -0.1]`, the required nudge $w$ might be too large and the nonlinear curvature of `mf` will throw off the prediction.
+
+So we pick a much smaller, uniform drop `[-0.0001, -0.0001, -0.0001]`, written in Julia as `-0.0001 * [1; 1; 1]`
+
+Then we set up the the Linear Approximation Equation starting from the multivariate linear approximation formula:
+$$\text{mf}(x + w) - \text{mf}(x) \approx J(\text{mf})(x)\,w$$
+Set the right-hand side equal to our desired target change vector $b = -0.0001 \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}$:
+$$J(\text{mf})(x)\,w = -0.0001 \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}$$
+At `x = [4, 3, 2]`, `J(mf)(x)` is a square $3 \times 3$ matrix of numbers:
+$$J(\text{mf})([4, 3, 2]) \approx \begin{bmatrix} 8.0 & \cos(3) & 0 \\ 0 & 2.0 & 3.0 \\ 0 & 27.0 & 0 \end{bmatrix}$$
+Because this $3 \times 3$ matrix is invertible (nonsingular), there is **one unique nudge vector $w$** that solves the system. 
+##### Diagnosing the Jacobian Matrix 
+> **Important note**, in the lab the example was chosen such that this was the case. However, in practice, we should stop at this point to investigate the output matrix and apply linear algebra diagnostic tool. This will tell us how to dignose the nonlinear system. 
+> 
+> **Invertibility / Determinant ($\det(J) \neq 0$) — "Can I steer every output independently?"**
+> -  **Nonsingular ($\det(J) \neq 0$):** 
+> 	  Full control. Every target change $b$ has one unique nudge $w$, and a small nudge $w$ maps cleanly to a small output change without collapsing dimensions.
+> - **Singular ($\det(J) = 0$):** 
+> 	  Dead zone(s), singularity. Important in robotics as $\det(J) = 0$ means there are certain directions the "hand" physically cannot move no matter how you nudge the motors, and trying to run `J\b` will crash or produce infinite motor speeds.
+> 
+> - **Condition Number ($\kappa(J)$) — "How stable is my nudge?"**
+> 	  Even if $\det(J) \neq 0$, a matrix can be _nearly_ singular (ill-conditioned). Investigating the condition number tells you if asking for a tiny output change $b$ will force your solver `J \ b` to demand a massive, wildly unstable input jump $w$ (which immediately breaks the local linear approximation).
+> 
+> - **Null Space (Kernel) — "Are there hidden changes that do nothing?"**
+> 	Finding vectors $v$ where $J(x)\,v = 0$ shows you combinations of input nudges that completely cancel each other out at the output—useful in robotics for moving an elbow around an obstacle without moving the hand, or in neural networks for spotting redundant weights.
+> 
+> - **Eigenvalues & Singular Values — "Which directions stretch or shrink the most?"**
+> 	  The singular values of $J(x)$ tell you the **maximum and minimum amplification** of the system—showing which input directions have huge leverage over the outputs and which ones barely move the needle.
+
+In Julia, the backslash operator `\` solves matrix equations of the form $A\,w = b$ (computing $A^{-1}b = w$):
+
+```
+w = -0.0001 * (J(mf)(x) \ [1; 1; 1])
+```
+$$J \cdot w = b \quad \Longrightarrow \quad w = \frac{b}{J} \quad \text{(written in Julia as }\texttt{J \textbackslash{} b}\text{)}$$
+- `J(mf)(x) \ [1; 1; 1]` finds the input nudge needed to increase every output by `+1.0`.
+- `[1; 1; 1]` by itself is just the **unit direction vector**
+- `-0.0001` is the **scale factor** that flips it negative and shrinks it down to a tiny nudge
+
+Finally, we can take the results to confirm that the step change amount held in $w$ satifies the question: 
+
+```
+mf(x + w) - mf(x)
+```
+
+Running this outputs approximately `[-0.0001, -0.0001, -0.0001]`, confirming that solving the linear Jacobian system successfully steered all three nonlinear outputs down by the exact same small amount
+
+> To summaries, wanted a $w$ such that `J(mf)(x+w) ≈ -0.001[1,1,1]` meaning that all components of `mf(x)` decreased equally. We are changing $x$ by some value $w$. 
+
+Note, the final solution was presented as `-0.0001 * (J(mf)(x) \ [1;1;1])` but it could have been presented with the `-0.0001` working directly on `[1;1;1]`. Both are possible due to linearity as solving a linear system is linear, $J^{-1}(c \cdot b) = c \cdot (J^{-1} b)$ for any scalar $c$.
+- The presented solution was better and cleaner because it would allow us to compute the unit direction `u = J(mf)(x) \ [1; 1; 1]` once and test different step sizes (`-0.1 * u`, `-0.0001 * u`) without re-solving the matrix system.
+
+---
+
+
+
+
+
+---
+### What is a Jacobian Matrix? 
+Strictly speaking, the **Jacobian matrix $J(x)$ is the best linear transformation** that approximates how small input nudges around $x$ map to output changes ($\Delta f \approx J(x)\,w$).
+- When you have **1 output** (like a mountain's height $z = f(x, y)$), that linear approximation is literally a **flat tangent plane** resting on a curved surface.
+- When you have **multiple outputs** (like `mf(x)` mapping 3 inputs to 3 outputs), a single 3D tangent plane isn't quite big enough to draw—instead, $J(x)$ acts like a **local stretchy grid** (linear map). If you zoom way into the point $x$, any curved, warping distortion caused by `mf` looks like simple uniform stretching, rotating, or shearing.
+
+When you plug a specific input point $x$ into the Jacobian function `J(mf)(x)`, you get out a **concrete matrix of plain numbers** representing all the local rates of change (slopes) of your function at that exact location $x$.
+
+Example where $x$ (`J(mf)([4, 3, 2])`:
+$$J(\text{mf})([4, 3, 2]) = \begin{bmatrix} 2(4) & \cos(3) & 0 \\ 0 & 2 & 3 \\ 0 & 3(3)^2 & 0 \end{bmatrix} \approx \begin{bmatrix} 8.0 & -0.99 & 0.0 \\ 0.0 & 2.0 & 3.0 \\ 0.0 & 27.0 & 0.0 \end{bmatrix}$$
+Each number in that output matrix is a **local multiplier** at the point $[4, 3, 2]$: 
+- **Row 1, Column 1 (`8.0`):** Right here, nudging $x_1$ changes output $f_1$ at a rate of **$8\times$** the nudge.
+- **Row 3, Column 2 (`27.0`):** Right here, nudging $x_2$ changes output $f_3$ at a rate of **$27\times$** the nudge.
+- **Any `0.0` entry:** Nudging that column's input has **zero** immediate effect on that row's output.
+- 
+By itself, `J(mf)(x)` doesn't tell you how much the outputs changed yet—it gives you the **frozen sensitivity snapshot** at $x$ so you can then multiply it by a nudge vector $v$ (`J(mf)(x) * v`) to predict the output change $\Delta f$, or solve `J(mf)(x) \ b` to find the nudge you need.
+
+**`v` itself** is already how much $x$ changes ($\Delta x$). **`J(mf)(x) * v`** tells you **how much the outputs `mf(x)` change** ($\Delta f$) as a result of nudging $x$ by `v`
+- **Input change ($\Delta x$):** This is **$v$** (you pick it, or solve for it). It is how much each input knob $x_1, x_2, x_3$ moves.
+- **Output change ($\Delta f$):** This is **`J(mf)(x) * v`** (approximately equal to `mf(x + v) - mf(x)`). It tells you how much each output $f_1, f_2, f_3$ changes when you apply that input nudge $v$.
+
+Think of `J(mf)(x)` as an exchange-rate machine: you feed an **input nudge `v`** ($\Delta x$) into the right side, and it spits out the **predicted output change** ($\Delta f$) on the left.
+
+To clarify, this means without actually having to re-run the model with the proposed changes. This could be extremely costly depending on the situations. $J(\text{mf})(x)$ gives us a matix of numbers to store in memory which never touch the the original nonlinear formulas (`sin`, cubes, multiplications, etc.)
+
+To test 100 different small nudges $v$ around $x$, you don't have to re-run `mf(x + v)` 100 times—you just do fast, simple matrix-vector multiplications (`J * v`) to instantly estimate how all the outputs would react if you _did_ make those changes.
+
+---
+## Week 6 AutoDiff
+- [ ] [A Quick Introduction to AD for Scientists](https://mitmath.github.io/18S096SciML/lecture7/ad)
+- [ ]  [What is Automatic Differentiation](https://www.youtube.com/watch?v=wG_nF1awSSY)
+- [ ] [Intro to Computational Thinking; Section 1.3 Automatic Differentiation](https://computationalthinking.mit.edu/Fall22/images_abstractions/transformations_and_autodiff/)
+- [x] [Automatic Diff in 10 Mins with Julia](https://www.youtube.com/watch?v=vAp6nUMrKYg)
+	- [x] [Companion Notebook](https://github.com/mitmath/18337/blob/master/lecture1/AutoDiff.ipynb)
+---
+1. [[#Automatic Diff in 10 mins with Julia (Babylonian)]]
+	- [[#Notes and Clarification]]
+	- [[#Automatic Diff in 10 mins with Julia (Babylonian)]]
+
+
+---
+#### Automatic Diff in 10 mins with Julia (Babylonian)
+> [Video](https://www.youtube.com/watch?v=vAp6nUMrKYg) + [Companion Notebook](https://github.com/mitmath/18337/blob/master/lecture1/AutoDiff.ipynb)
+
+Repeat $t \leftarrow (t + x/t)/2$ until $t$ converges to $\sqrt{x}$. Each iteration has one add and two divides.
+
+```
+function Babylonian(x; N = 10) 
+	t = (1+x)/2 
+	for i = 2:N; t=(t + x/t)/2 end 
+	t 
+end
+```
+
+We can manipulate this function in-place to turn into a derivative computing machine. Do start we compile a structure to work with something called a Dual number. I haven't put together a compressive definition of what this is but it is coded as a tuple of two numbers. Conceptually for us it will hold a function-derivative pair.
+
+```
+struct D <: Number # D is a function-derivative pair
+	f::Tuple{Float64,Float64} end
+```
+
+The step is two provide an efficient way for the machine to understand how to do calculus, specifically, the Sum and Quotient rule. 
+- **Sum Rule:** $(x + y)' = x' + y'$
+- **Quotient Rule:** $\left(\frac{x}{y}\right)' = \frac{yx' - xy'}{y^2}$
+
+```
+### Sum Rule: 
+(x+y)' = x' + y'
+
+### Quotient Rule:
+(x/y)' = (yx'-xy') / y^2
+```
+
+However, we are not going to directly instantiate independent functions to do this. Instead, we are going to "overload" the existing "functions" of addition ($+$) and division ($/$).
+
+Below we are important the pre-existing Julia functions and we are manipulating them to work with our D-struct but also integrate derivative rules. 
+- ($+$) encodes the product rule. `.+` meaning element-wise addition. This is important because we are going to be adding two `D` tuples resulting in 
+$$\big(x_{\text{val}}, \; x_{\text{deriv}}\big) \;\mathbf{.+} \; \big(y_{\text{val}}, \; y_{\text{deriv}}\big) \;=\; \big(x_{\text{val}} + y_{\text{val}}, \;\; x_{\text{deriv}} + y_{\text{deriv}}\big)$$
+- ($/$) encodes the quotient rule. This is much more complicated because the first element of the tuple just uses standard division across the two elements, where as, the derivative element holds the Q rule.
+- `convert` defines _how_ to turn a plain number into a `D`. For example, `convert(D, 2)` produces `D((2.0, 0.0))`. 
+- `promote_rule` defines _which type wins_ when two different number types meet in an operation. It tells Julia: _"Whenever a `D` and any other `Number` meet in an expression (like `1 + D((49, 1))`), promote both of them to type `D`."_ It doesn't perform the conversion, just declares the common target type (`D`). 
+
+```
+import Base: +, /, convert, promote_rule
++(x::D, y::D) = D(x.f .+ y.f)
+/(x::D, y::D) = D((x.f[1]/y.f[1], (y.f[1]*x.f[2] - x.f[1]*y.f[2])/y.f[1]^2))
+convert(::Type{D}, x::Real) = D((x,zero(x)))
+promote_rule(::Type{D}, ::Type{<:Number}) = D
+```
+- **Sum rule (`+`):** $(a, a') + (b, b') = \big(a + b, \; a' + b'\big)$
+- **Quotient rule (`/`):** $(a, a') / (b, b') = \left(\frac{a}{b}, \; \frac{b \cdot a' - a \cdot b'}{b^2}\right)$
+
+If we were to run this with the Babylonian function this is what would happen: 
+
+```
+x=49; Babylonian(D(x,1)), (√x,.5/√x)
+
+(D((7.0, 0.07142857142857142)), (7.0, 0.07142857142857142))
+```
+
+The lefthand side of the tuple would execute the function, 7 as the square root of 49 would be outputted. The righthand side produces the **derivative (rate of change) of that function** evaluated at $x = 49$ — $\frac{\mathrm{d}}{\mathrm{d}x}\sqrt{x}\big\vert{}_{x=49} = \frac{1}{2\sqrt{49}} = \frac{1}{14}$. It tells us if we add 1 unit to $x=49$ what the expected change in the square root would be. 
+- The derivative of that square root function with respect to $x$, evaluated at $x = 49$:
+$$\Delta y \approx f'(x) \cdot \Delta x$$
+If you increment $x$ by $\Delta x = +1$ (going from $49$ to $50$), the **tangent-line (linear) prediction** is that $\sqrt{x}$ will increase by approximately the second term:
+$$\Delta y \approx \frac{1}{14} \cdot (+1) \approx +0.0714286 \implies \sqrt{50} \approx 7.0714286$$
+Here we have produces a way (Forward-mode Automatic Differentiation, `D`) to compute a derivative. We did write any independent derivative formulas, pick a $\Delta x$ (finite difference, `(f(x + Δx) - f(x)) / Δx`), or even change the function (`Babylonian`) that we were working with. 
+
+By redefining `+` and `/` on a dual number `D((x, 1))`, the program computes **both** the answer ($f(x)$) and its exact machine-precision slope ($f'(x)$) in a single pass.
+
+---
+#### Notes and Clarification:
+> **Passing to D:**
+> The example we used was `D(49,1)`. The desire is for the tuple to hold `(function output/derivative)` but to start $49$ is just the input and 1 denotes a single unit of change, it is not the derivative yet, just the instantiation of the dual number.  
+> 
+> **Plain Constants:**
+> Any plain constant ($1$, $2$, etc) automatically turns into `(2, 0)` because the derivative of any constant with respect to $x$ ($\frac{\mathrm{d}(2)}{\mathrm{d}x}$) is always **`0`**. This change is facilitated through the overloads to `convert` and `promote_rule`. This is particularly important for `Babylonian` where `t = (1 + x) / 2`. When `x` is a dual number `D((49, 1))`, Julia encounters `1 + D((49, 1))` and then divides that result by `2`. However, exists no way of Julia knowing how to do this without our extra instructions. `convert` takes `convert(D, 2)` produces `D((2.0, 0.0))` allowing the overloading functions to continue working pairwise. 
+> 
+> **Works for Any Functions:**
+> What we did here isn't unique to the Babylonian function, this was just a subtract function to demonstrate, we can extend it to any function, thats part of the beauty of Automatic Diff, we don't need to unpack the function itself. However, to work for other function, the calculus rules need to linked in also, although `D` itself is a universal function that can be freely carried over
+> 
+> If you pass `D((49, 1))` into `julia_func(x) = x^3 + sin(x)` you would need to integrate:
+>
+```
+import Base: -, *, ^, sin, cos, exp, log
+*(x::D, y::D) = D((x.f[1]*y.f[1], x.f[1]*y.f[2] + y.f[1]*x.f[2])) # Product rule
+sin(x::D) = D((sin(x.f[1]), cos(x.f[1]) * x.f[2]))  # Chain rule
+exp(x::D) = D((exp(x.f[1]), exp(x.f[1]) * x.f[2]))  # Chain rule
+```
+> **Golden Rule, First-Term, Second Term:**
+> Every single elementary operation $g$ defined on a dual number $(u, u')$ follows the exact same two-part template:
+> $$\text{Dual version of } g(u) \;=\; \Big(\underbrace{g(u)}_{\text{normal math}}, \;\; \underbrace{g'(u) \cdot u'}_{\text{calculus (chain rule)}}\Big)$$
+> **Automatic Differentiation (AD)**:
+> A family of techniques that computes the exact derivative of a computer program automatically, without you deriving formulas by hand and without using tiny step-size approximations.
+> 
+> Breaks the program into elementary operations ($+$, $-$, $*$, $/$, $\sin$, $\exp$) and systematically applies the **Chain Rule** at every step as the code runs.
+> 
+> The word **automatic** refers to the fact that **you only write the code for the function $f(x)$ itself—never the code for its derivative $f'(x)$**.
+> 
+> Once you have taught the language's basic building blocks ($+$, `/`, `sin`, etc.) how to carry derivatives alongside values (via dual numbers, as you just built), the computer _automatically_ weaves the Chain Rule through whatever algorithm you throw at it
+> 
+> The type we just build is Forward-Mode AD. It pushes derivatives _forward_ alongside the values from inputs to outputs. Best when you have **few inputs and many outputs** (e.g., differentiating 1 input variable across a big simulation).
+> 
+> **Reverse-Mode AD (known as _Backpropagation_ in AI):** Runs the program forward to record all intermediate operations on a "tape" (computational graph), then walks _backward_ from the output to the inputs to compute all gradients in one pass. Best when you have **millions of inputs and 1 output** (e.g., training a neural network with millions of weights against a single loss function). (not really for this course)
+---
+#### Differientation Types Refresher
+> **By hand / `Symbolics.jl`:** You have to write out a clean algebraic formula and rearrange symbols—which breaks down or becomes horribly slow when your function is a giant computer program with `for` loops or `if` statements.
+> 
+> **Finite differences (`(f(x + Δx) - f(x)) / Δx`):** You have to run the program twice and guess a tiny $\Delta x$, which introduces step-size approximation error and floating-point rounding noise.
+> 
+> **Forward-mode Automatic Differentiation (`D`):** You don't write any derivative formulas for $\sqrt{x}$, you don't pick any $\Delta x$, and you don't change the `Babylonian` code at all. By redefining `+` and `/` on a dual number `D((x, 1))`, the program computes **both** the answer ($f(x)$) and its exact machine-precision slope ($f'(x)$) in a single pass.
+
+---
+## Week 7 Content
 After these, the notebooks set are for for the rest of the course (weeks 7, 8, 9, 10):
 - Lecture companion with some small questions practicing vector calculus and Lagrangians (`Lagrangians_vectorcalc.jl`)
 - Doing vector calculus on a real life dataset. It does gradient descent practically (`Dataset_resgression.jl)`
 - Finally, another Comp Thinking section on Optimisation:
 	- [2.9 Optimisation](https://computationalthinking.mit.edu/Fall24/data_science/optimization/)
+
 ---
 # Cheatsheet
 ### 1.1 Quadratic Form

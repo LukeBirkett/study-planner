@@ -563,19 +563,23 @@ Understanding the code below:
 
 # ╔═╡ a5ce1aa1-6515-4393-aba2-3a61fe19a18f
 function multivariate_fd_operator(Δx::Number)
-	function perturbation(i,n) 
+	function perturbation(i,n)
+		# Creates a vector of n zeros and puts Δx at index i
 		pert = zeros(n)
 		pert[i] = Δx
 		return pert
 	end
 
 	function fd_of_column(f::Function, x, j)
+		# Computes the finite-difference derivative of all outputs of f with respect to the single input x[j]
+		# Result: A single column vector representing column j of the Jacobian:
 		m = length(x)
 		y = (f(x + perturbation(j,m)) - f(x))./Δx # this gives a vector of length f(x)
 		return y
 	end
 	
 	function D(f::Function)
+		# Glues all columns into the full Jacobian matrix
 		fd_Jacobian(x) = hcat((fd_of_column(f,x, j) for j in 1:length(x))...) 
 		#hcat horizontally concatenates
 		#... is the 'splatting' operator. In Python, this is *
@@ -583,6 +587,7 @@ function multivariate_fd_operator(Δx::Number)
 	end
 
 	return D
+	# Note, this is the return of the instantiation, hence anything passed to the init (e.g. init(passed)) routes to the inner function D. 
 end
 
 # ╔═╡ 49bb5218-ef2d-40e6-8fb5-a4513a81b46f
@@ -661,6 +666,9 @@ question_box(md"""
 
 `mf(x + w) - mf(x) ≈ [-0.1,-0.1,-0.1]`
 """)
+
+# ╔═╡ 02fee9d7-702f-4707-8c2c-6911813d179b
+
 
 # ╔═╡ 76c81f9a-aa13-416f-92a6-3b79a024291e
 J(mf)(x)*v
@@ -2540,13 +2548,14 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╠═cc59d1da-279a-4b92-bfb8-f8c871f705b5
 # ╠═7e88ebf1-4bf7-48f0-8ce1-d51ec780e574
 # ╠═948ba781-705d-4c3f-9a5f-6dd8ef43fac3
-# ╟─255f21ae-ae31-4e60-b7f9-3cb537c04d22
+# ╠═255f21ae-ae31-4e60-b7f9-3cb537c04d22
 # ╠═350affed-6a59-4481-94df-3a77f69053d8
 # ╠═e1e2b43b-a501-402f-be18-88a41de2bf6b
 # ╟─241d7941-d8d1-4f41-b2e4-59ba8869c41a
 # ╠═35588c2e-892f-4bb3-85a6-b13dca5e051f
 # ╠═ccf239cf-a5e7-4d39-af6f-c6b4eca0d9d8
 # ╟─337a0d8d-a563-40dd-95b0-69e8d89efbae
+# ╠═02fee9d7-702f-4707-8c2c-6911813d179b
 # ╠═76c81f9a-aa13-416f-92a6-3b79a024291e
 # ╟─61e959ee-9056-4077-bd4b-8489e5b9d87c
 # ╠═a61f4955-88e6-427e-8d60-8ee40e372f7b
