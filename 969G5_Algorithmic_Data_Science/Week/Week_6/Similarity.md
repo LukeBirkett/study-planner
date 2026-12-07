@@ -334,14 +334,8 @@ The exact empirical translation in code is often something like `constant = elap
 - **`elapsed`** is $T(N)$ (the measured average runtime in seconds).
 - **`total_size`** is $f(N) = n + m$ (the input size dictated by your $O(n + m)$ complexity).
 For an algorithm with a different complexity class, `total_size` simply gets replaced by that algorithm's $f(N)$—for example, `elapsed / (n ** 2)` for an $O(n^2)$ algorithm, or `elapsed / (n * math.log2(n))` for an $O(n \log n)$ algorithm.
-
-
-
-
-
-
-
-
+---
+### Exam Practice
 - Exam Practice, **Question 2(a)-(e)** from this past exam paper:
 	- [[ADS_2026_2.pdf]]
 	- [[ADS_2026_solutions2.pdf]]
