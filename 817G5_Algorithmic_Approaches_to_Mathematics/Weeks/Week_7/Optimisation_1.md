@@ -533,6 +533,8 @@ What have we done? We've extrapolated a function because we don't know what the 
 # Lab
 1. [[#Week 6 Extension on Vector/Multivariate Calc]]
 2. [[#Week 6 AutoDiff]]
+	- [[#Automatic Diff in 10 mins with Julia (Babylonian)]]
+		- [[#Notes and Clarification]]
 3. [[#Week 7 Content]]
 ## Week 6 Extension on Vector/Multivariate Calc
 1. [[#Pre-Study Implicit Differentiation, 3B1B]]
@@ -792,7 +794,7 @@ Note, the final solution was presented as `-0.0001 * (J(mf)(x) \ [1;1;1])` but i
 
 
 ---
-### What is a Jacobian Matrix? 
+#### What is a Jacobian Matrix? 
 Strictly speaking, the **Jacobian matrix $J(x)$ is the best linear transformation** that approximates how small input nudges around $x$ map to output changes ($\Delta f \approx J(x)\,w$).
 - When you have **1 output** (like a mountain's height $z = f(x, y)$), that linear approximation is literally a **flat tangent plane** resting on a curved surface.
 - When you have **multiple outputs** (like `mf(x)` mapping 3 inputs to 3 outputs), a single 3D tangent plane isn't quite big enough to draw—instead, $J(x)$ acts like a **local stretchy grid** (linear map). If you zoom way into the point $x$, any curved, warping distortion caused by `mf` looks like simple uniform stretching, rotating, or shearing.
@@ -820,7 +822,7 @@ To test 100 different small nudges $v$ around $x$, you don't have to re-run `mf(
 
 ---
 ## Week 6 AutoDiff
-- [ ] [A Quick Introduction to AD for Scientists](https://mitmath.github.io/18S096SciML/lecture7/ad)
+- [x] [A Quick Introduction to AD for Scientists](https://mitmath.github.io/18S096SciML/lecture7/ad)
 - [ ]  [What is Automatic Differentiation](https://www.youtube.com/watch?v=wG_nF1awSSY)
 - [ ] [Intro to Computational Thinking; Section 1.3 Automatic Differentiation](https://computationalthinking.mit.edu/Fall22/images_abstractions/transformations_and_autodiff/)
 - [x] [Automatic Diff in 10 Mins with Julia](https://www.youtube.com/watch?v=vAp6nUMrKYg)
@@ -828,13 +830,22 @@ To test 100 different small nudges $v$ around $x$, you don't have to re-run `mf(
 ---
 1. [[#Automatic Diff in 10 mins with Julia (Babylonian)]]
 	- [[#Notes and Clarification]]
-	- [[#Automatic Diff in 10 mins with Julia (Babylonian)]]
-
-
+2. 
 ---
-#### Automatic Diff in 10 mins with Julia (Babylonian)
+### Automatic Diff in 10 mins with Julia (Babylonian)
 > [Video](https://www.youtube.com/watch?v=vAp6nUMrKYg) + [Companion Notebook](https://github.com/mitmath/18337/blob/master/lecture1/AutoDiff.ipynb)
 
+1. [[#Video and Implementation Notes]]
+2. [[#Notes and Clarification]]
+	- [[#Passing to `D`]]
+	- [[#Handling Plain Constants]]
+	- [[#Works for Any Functions]]
+	- [[#Finite List of Elementary Operations]]
+	- [[#Golden Rule, First-Term, Second Term]]
+	- [[#Automatic Differentiation (AD)]]
+	- [[#Reverse-Mode AD (known as _Backpropagation_ in AI)]]
+	- [[#Differentiation Types Refresher]]
+##### Video and Implementation Notes
 Repeat $t \leftarrow (t + x/t)/2$ until $t$ converges to $\sqrt{x}$. Each iteration has one add and two divides.
 
 ```
@@ -902,45 +913,58 @@ By redefining `+` and `/` on a dual number `D((x, 1))`, the program computes **b
 
 ---
 #### Notes and Clarification:
-> **Passing to D:**
-> The example we used was `D(49,1)`. The desire is for the tuple to hold `(function output/derivative)` but to start $49$ is just the input and 1 denotes a single unit of change, it is not the derivative yet, just the instantiation of the dual number.  
-> 
-> **Plain Constants:**
-> Any plain constant ($1$, $2$, etc) automatically turns into `(2, 0)` because the derivative of any constant with respect to $x$ ($\frac{\mathrm{d}(2)}{\mathrm{d}x}$) is always **`0`**. This change is facilitated through the overloads to `convert` and `promote_rule`. This is particularly important for `Babylonian` where `t = (1 + x) / 2`. When `x` is a dual number `D((49, 1))`, Julia encounters `1 + D((49, 1))` and then divides that result by `2`. However, exists no way of Julia knowing how to do this without our extra instructions. `convert` takes `convert(D, 2)` produces `D((2.0, 0.0))` allowing the overloading functions to continue working pairwise. 
-> 
-> **Works for Any Functions:**
-> What we did here isn't unique to the Babylonian function, this was just a subtract function to demonstrate, we can extend it to any function, thats part of the beauty of Automatic Diff, we don't need to unpack the function itself. However, to work for other function, the calculus rules need to linked in also, although `D` itself is a universal function that can be freely carried over
-> 
-> If you pass `D((49, 1))` into `julia_func(x) = x^3 + sin(x)` you would need to integrate:
->
+##### Passing to `D`
+The example we used was `D(49,1)`. The desire is for the tuple to hold `(function output/derivative)` but to start $49$ is just the input and 1 denotes a single unit of change, it is not the derivative yet, just the instantiation of the dual number.  
+
+---
+##### Handling Plain Constants:
+Any plain constant ($1$, $2$, etc) automatically turns into `(2, 0)` because the derivative of any constant with respect to $x$ ($\frac{\mathrm{d}(2)}{\mathrm{d}x}$) is always **`0`**. This change is facilitated through the overloads to `convert` and `promote_rule`. This is particularly important for `Babylonian` where `t = (1 + x) / 2`. When `x` is a dual number `D((49, 1))`, Julia encounters `1 + D((49, 1))` and then divides that result by `2`. However, exists no way of Julia knowing how to do this without our extra instructions. `convert` takes `convert(D, 2)` produces `D((2.0, 0.0))` allowing the overloading functions to continue working pairwise. 
+
+---
+##### Works for Any Functions
+What we did here isn't unique to the Babylonian function, this was just a subtract function to demonstrate, we can extend it to any function, thats part of the beauty of Automatic Diff, we don't need to unpack the function itself. However, to work for other function, the calculus rules need to linked in also, although `D` itself is a universal function that can be freely carried over
+
+If you pass `D((49, 1))` into `julia_func(x) = x^3 + sin(x)` you would need to integrate:
+
 ```
 import Base: -, *, ^, sin, cos, exp, log
 *(x::D, y::D) = D((x.f[1]*y.f[1], x.f[1]*y.f[2] + y.f[1]*x.f[2])) # Product rule
 sin(x::D) = D((sin(x.f[1]), cos(x.f[1]) * x.f[2]))  # Chain rule
 exp(x::D) = D((exp(x.f[1]), exp(x.f[1]) * x.f[2]))  # Chain rule
 ```
-> **Golden Rule, First-Term, Second Term:**
-> Every single elementary operation $g$ defined on a dual number $(u, u')$ follows the exact same two-part template:
-> $$\text{Dual version of } g(u) \;=\; \Big(\underbrace{g(u)}_{\text{normal math}}, \;\; \underbrace{g'(u) \cdot u'}_{\text{calculus (chain rule)}}\Big)$$
-> **Automatic Differentiation (AD)**:
-> A family of techniques that computes the exact derivative of a computer program automatically, without you deriving formulas by hand and without using tiny step-size approximations.
-> 
-> Breaks the program into elementary operations ($+$, $-$, $*$, $/$, $\sin$, $\exp$) and systematically applies the **Chain Rule** at every step as the code runs.
-> 
-> The word **automatic** refers to the fact that **you only write the code for the function $f(x)$ itself—never the code for its derivative $f'(x)$**.
-> 
-> Once you have taught the language's basic building blocks ($+$, `/`, `sin`, etc.) how to carry derivatives alongside values (via dual numbers, as you just built), the computer _automatically_ weaves the Chain Rule through whatever algorithm you throw at it
-> 
-> The type we just build is Forward-Mode AD. It pushes derivatives _forward_ alongside the values from inputs to outputs. Best when you have **few inputs and many outputs** (e.g., differentiating 1 input variable across a big simulation).
-> 
-> **Reverse-Mode AD (known as _Backpropagation_ in AI):** Runs the program forward to record all intermediate operations on a "tape" (computational graph), then walks _backward_ from the output to the inputs to compute all gradients in one pass. Best when you have **millions of inputs and 1 output** (e.g., training a neural network with millions of weights against a single loss function). (not really for this course)
 ---
-#### Differientation Types Refresher
-> **By hand / `Symbolics.jl`:** You have to write out a clean algebraic formula and rearrange symbols—which breaks down or becomes horribly slow when your function is a giant computer program with `for` loops or `if` statements.
-> 
-> **Finite differences (`(f(x + Δx) - f(x)) / Δx`):** You have to run the program twice and guess a tiny $\Delta x$, which introduces step-size approximation error and floating-point rounding noise.
-> 
-> **Forward-mode Automatic Differentiation (`D`):** You don't write any derivative formulas for $\sqrt{x}$, you don't pick any $\Delta x$, and you don't change the `Babylonian` code at all. By redefining `+` and `/` on a dual number `D((x, 1))`, the program computes **both** the answer ($f(x)$) and its exact machine-precision slope ($f'(x)$) in a single pass.
+##### Finite List of Elementary Operations
+In the Babylonian example we used the sum and quotient rule to produce the result. This specifically do the structure of the Babylonian code. Not all function are differentiated, each are computed based on their own code. 
+
+However, it needs to be understood that no matter how complicated a function is in code, it is just made up of a the same finite list of elementary operations (`+`, `-`, `*`, `/`, `^`, `sin`, `cos`, `exp`, `log`, `sqrt`, etc.). Therefore, we do not build out ad-hoc implementations of deriviates, we just define calculus rules onc for that fixed set of ~30–50 basic building blocks. This is actually what libraries like `ForwardDiff.jl` do for us. 
+
+---
+##### Golden Rule, First-Term, Second Term
+Every single elementary operation $g$ defined on a dual number $(u, u')$ follows the exact same two-part template:
+$$\text{Dual version of } g(u) \;=\; \Big(\underbrace{g(u)}_{\text{normal math}}, \;\; \underbrace{g'(u) \cdot u'}_{\text{calculus (chain rule)}}\Big)$$
+---
+##### Automatic Differentiation (AD)
+A family of techniques that computes the exact derivative of a computer program automatically, without you deriving formulas by hand and without using tiny step-size approximations.
+
+Breaks the program into elementary operations ($+$, $-$, $*$, $/$, $\sin$, $\exp$) and systematically applies the **Chain Rule** at every step as the code runs.
+
+The word **automatic** refers to the fact that **you only write the code for the function $f(x)$ itself—never the code for its derivative $f'(x)$**.
+
+Once you have taught the language's basic building blocks ($+$, `/`, `sin`, etc.) how to carry derivatives alongside values (via dual numbers, as you just built), the computer _automatically_ weaves the Chain Rule through whatever algorithm you throw at it
+
+The type we just build is Forward-Mode AD. It pushes derivatives _forward_ alongside the values from inputs to outputs. Best when you have **few inputs and many outputs** (e.g., differentiating 1 input variable across a big simulation).
+
+---
+##### Reverse-Mode AD (known as _Backpropagation_ in AI)
+Runs the program forward to record all intermediate operations on a "tape" (computational graph), then walks _backward_ from the output to the inputs to compute all gradients in one pass. Best when you have **millions of inputs and 1 output** (e.g., training a neural network with millions of weights against a single loss function). (not really for this course)
+
+---
+##### Differentiation Types Refresher
+**By hand / `Symbolics.jl`:** You have to write out a clean algebraic formula and rearrange symbols—which breaks down or becomes horribly slow when your function is a giant computer program with `for` loops or `if` statements.
+
+**Finite differences (`(f(x + Δx) - f(x)) / Δx`):** You have to run the program twice and guess a tiny $\Delta x$, which introduces step-size approximation error and floating-point rounding noise.
+
+**Forward-mode Automatic Differentiation (`D`):** You don't write any derivative formulas for $\sqrt{x}$, you don't pick any $\Delta x$, and you don't change the `Babylonian` code at all. By redefining `+` and `/` on a dual number `D((x, 1))`, the program computes **both** the answer ($f(x)$) and its exact machine-precision slope ($f'(x)$) in a single pass.
 
 ---
 ## Week 7 Content

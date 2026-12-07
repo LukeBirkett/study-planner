@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "1f89c446147f9802",
+        "id": "c0d54234b9487088",
         "type": "tabs",
         "children": [
           {
-            "id": "93ebdee90413decf",
+            "id": "02568b2ed26a7f37",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -19,6 +19,18 @@
               },
               "icon": "lucide-file",
               "title": "Similarity"
+            }
+          },
+          {
+            "id": "51ed68dfebb26225",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "Week/Week_6/Files/lecture6.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "lecture6"
             }
           }
         ]
@@ -83,7 +95,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 266.3609275817871
+    "width": 200,
+    "collapsed": true
   },
   "right": {
     "id": "039fe32ad248ae63",
@@ -188,21 +201,25 @@
       "bases:Create new base": false
     }
   },
-  "active": "93ebdee90413decf",
+  "active": "02568b2ed26a7f37",
   "lastOpenFiles": [
-    "Week/Week_6/Files/Exam/ADS_2026_solutions2.pdf",
-    "Week/Week_6/Files/Exam/ADS_2026_2.pdf",
-    "Week/Week_6/Files/Exam",
-    "Week/Week_6/Files/Lab/Week7 lab_solutions.ipynb",
-    "Week/Week_6/Files/Lab/week7lab.ipynb",
     "Week/Week_6/Files/lecture6.pdf",
-    "Week/Week_5/Distributed_Computation.md",
     "Week/Week_6/Similarity.md",
-    "Week/Week_6/Files/Screenshots",
-    "Week/Week_6/Files/Lab",
-    "Week/Week_6/Files",
-    "Week/Week_6",
-    "Week/Week_5/Files/lecture5.pdf",
+    "Week/Week_10/Database.md",
+    "Week/Week_9/PageRank, Cluster, Matrix.md",
+    "Week/Week_8/Networks.md",
+    "Week/Week_7/Space.md",
+    "Week/Week_10/Files/Screenshots",
+    "Week/Week_10/Files/Lab",
+    "Week/Week_10/Files/Exam",
+    "Week/Week_9/Files/Screenshots",
+    "Week/Week_9/Files/Lab",
+    "Week/Week_9/Files/Exam",
+    "Week/Week_8/Files/Screenshots",
+    "Week/Week_8/Files/Lab",
+    "Week/Week_8/Files/Exam",
+    "Week/Week_7/Files/Untitled.md",
+    "Week/Week_5/Distributed_Computation.md",
     "Week/Week_5/Files/Screenshots/encryption.png",
     "Week/Week_4/Processes_and_Concurrency.md",
     "Week/Week_4/Files/Screenshots/pcb_data_structure.png",
