@@ -20,7 +20,7 @@ Structure:
 - MapReduce
 - Finish of Topic 6: Locality Sensitive Hasing
 ---
-## Content
+##### Contents
 1. [[#Space Complexity]]
 	- [[#Relationship Between Time and Space]]
 		- [[#Time as a Subset of Space]]
