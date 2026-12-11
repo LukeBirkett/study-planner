@@ -109,6 +109,7 @@ $$\underbrace{a \cdot n^2}_{\text{Matrix } A} + \underbrace{a \cdot n^2}_{\text{
 ---
 ### MergeSort
 **Merge sort** (often written as `mergesort`) is a classic **divide-and-conquer** sorting algorithm. Instead of comparing elements in place like insertion sort, it recursively splits a list in half until every piece has 1 element (which is trivially sorted), and then zips those sorted halves back together in order.
+$$T(n) = 2T\left(\frac{n}{2}\right) + T(\text{merge}(n)) = 2T\left(\frac{n}{2}\right) + n$$
 1. **Divide:** Recursively split the array at its midpoint (`mid = len(arr) // 2`) until you reach subarrays of length `1`.
 2. **Conquer (Merge):** Take two already-sorted subarrays (`left` and `right`) and walk through them with two pointers (`i` and `j`), repeatedly copying the smaller front element into a new output list until both halves are exhausted.
 

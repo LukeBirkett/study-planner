@@ -25,509 +25,285 @@ There is a lot of mathematical theory on optimisation. This covers when an optim
 
 ---
 # Lecture
-- first; intro to optimisation; "training"; define opt problems
-- second; how to do it; gradient descent (next week)
+**Structure:**
+- Introduction to Optimisation: Training, Defining the types of Optimisation Problems
+- Vector Calculus: How to train, gradient descent. 
+---
+#### Content
+1. [[]]
 
+
+
+---
+## Optimisation Theory: Extremising quantities subject to Constraints:
 Optimisation theory is about extremising quantities subject to constraints:
 - Maximise profits over a portfolio of investments (money, risk constraints)
 - Minimise delivery times subject to locations (amazon)
 - Minimise classification error by changing network weights (unconstrained)
-
-Every optimisation problem has something called an objective function or a loss function or a cost function. This is the thing we want to **minimise**. 
-- Therefore the output is a scale (single number), i.e. minimise money spent
-- $f(X) = c^T x$
-- $c^T = [3.99, 1.49, 4.99]$
-
-In maths we would right this like: 
+---
+### Optimisation Objective/Loss Function
+Every optimisation problem has an **objective function** (also called a **loss function** or **cost function**). This is the quantity we want to **minimise**. Its output is a **scalar** (a single number), such as total money spent:
+$$f(X) = c^T x \quad \quad c^T = [3.99, 1.49, 4.99]$$In maths, we write the minimum possible cost as:
 $$\min_{\underline{x} \in \mathbb{R}^3} f(\underline{x})$$
-This says we want to the minimum value of $f$ from the set $\mathbb{R}^3$. However, this gives us an output scalar, not the vector that produces the result. To differentiate on this task we state: 
+This says we want to find the smallest scalar output of $f(\underline{x})$ by choosing an input vector $\underline{x}$ from the set $\mathbb{R}^3$. However, $\min$ only gives us the lowest **output value** (the minimum cost), not the **input vector** (the basket of items) that produces it. To ask for the input that achieves the minimum, we write:
 $$\underline{x}^* = \arg\min_{\underline{x} \in \mathbb{R}^3} f(\underline{x})$$
-The vector is the argument hence it gives that gives the minimum, e.g. $x^* = [2,1,3]$. 
+Here, $\arg\min$ stands for argument of the minimum — it returns the optimal input vector $\underline{x}^*$ (e.g., $\underline{x}^* = [2, 1, 3]$) that produces that lowest cost.
 
-Whats the input vector that produce the min for this problem?
-$$f(\underline{x}) = \underline{c}^T \underline{x}$$
-$$c^T = [3.99, 1.49, 4.99]$$ $$k^* = \min_{\underline{x} \in \mathbb{R}^3} f(\underline{x})?$$
-Well it's $[-\infty, -\infty, -\infty]$. This because we didn't specify any constraints, it is an unbounded problem. There is no minimum, we can't always go lower and lower. 
+---
+### Vector Input (Unbounded Problem)
+What is the input vector that produces the minimum for this problem?
+$$f(\underline{x}) = \underline{c}^T \underline{x}, \qquad \underline{c}^T = [3.99,\; 1.49,\; 4.99]$$
+$$\underline{x}^* = \arg\min_{\underline{x} \in \mathbb{R}^3} f(\underline{x}) \;=\; ?$$
+Because we haven't specified any constraints, $\underline{x}$ can take arbitrarily large negative values (heading toward $[-\infty, -\infty, -\infty]$), pushing $f(\underline{x}) \to -\infty$. This makes it an **unbounded problem**—there is no true minimum because we can always go lower and lower.
 
+---
+## Optimisation Constraints
 Optimisations is fundamentally a constrained problem. If we have an unconstrained problem, we need to constrain it in some way to make it possible. 
 
 There are two types of constraints:
-- Inequality Constraints
-- Equality Constrains
-
-Adding an inequality constraint; min of 2000 calories per day
-- $f(\underline{x}) = \underline{c}^T \underline{x}$$
-- $c^T = [3.99, 1.49, 4.99]$$
-- $\underline{x} = [\text{🍔}, \text{🥑}, \text{🧀}]$
-- kcal $\ge 2000$ 
-- $\text{🍔} = 450$ 
-- $\text{🥑} = 300$ 
-- $\text{🧀} = 700$ 
-$$\tilde{g}_1(\underline{x}) = [450, 300, 700] \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \ge 2000$$
-> Note, $\tilde{g}_1$ is always used for inequality constraints. Also, $f$ for objective. 
-
-$\tilde{g}_1$ is presenting a greater or equal to $2000$ constraint, where $x_n$ are the variables to be worked out. 
-
-However, generally when you want to express an optimisation problem in a form that computers (Python/Julia) like, all the inequality constraints should be less than or equal to zero. 
-
-Therefore, we rearrange the existing inequality constraint. The trick here is to do $2000$ minus the old constraint: 
-$$g_1(\underline{x}) = 2000 - \tilde{g}_1(\underline{x})$$
-$$\tilde{g}_1(\underline{x}) = 2000 - [450, 300, 700] \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}$$
-This works because the old function had to be above $2000$ meaning taken away from $2000$ its has to be equal or below $0$. 
-
-This represent is called the standard form. 
-
-It is really easy to add more constraints, we just need to concatenate the constrains into a single matrix representation
-$$\begin{aligned} \underline{g}(\underline{x}) &= \begin{bmatrix} g_1(\underline{x}) \\ g_2(\underline{x}) \end{bmatrix} \\ &= \begin{bmatrix} 2000 \\ 100 \end{bmatrix} - \begin{bmatrix} 450 & 300 & 700 \\ 9 & 0 & 4 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \\ &\le 0 \end{aligned}$$
-This is a matrix multiplication. We want this matrix valued function to less than zero point wise for every element. 
-
-This formation is called an affine constraint, not a linear. This is due to the constraints behaving as a constant term biasing the computation. 
+- Inequality Constraints ($\tilde{g}(\underline{x}) \ge 2000$) 
+- Equality Constraints ($h(\underline{x}) = 0$, e.g., $x_1 - 1 = 0$)
+---
+### Inequality Constraints
+Suppose we add a requirement of **at least 2000 calories per day** to our shopping problem: 
+* **Objective:** $f(\underline{x}) = \underline{c}^T \underline{x}$, where $\underline{c}^T = [3.99,\; 1.49,\; 4.99]$ 
+* **Decision variables:** $\underline{x} = [x_1,\; x_2,\; x_3]^T = [\text{🍔},\; \text{🥑},\; \text{🧀}]^T$ (solve for) 
+* **Calorie values:** $\text{🍔} = 450\text{ kcal}$, $\text{🥑} = 300\text{ kcal}$, $\text{🧀} = 700\text{ kcal}$ 
+* **Constraint ($\text{kcal} \ge 2000$):** $$\tilde{g}_1(\underline{x}) = [450,\; 300,\; 700] \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \ge 2000$$
+> **Notation convention:** By convention, $f$ denotes the objective function, $g$ (or $\tilde{g}$ before rearrangement) denotes inequality constraints, and $h$ denotes equality constraints.
+---
+### Equality Constraints
+Equality constraints force a combination of variables to hit an exact target value, written in the form $h(\underline{x}) = 0$. For example, if we must buy **exactly 1 burger** ($x_1 = 1$), we write: 
+$$h_1(\underline{x}) = [1,\; 0,\; 0] \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} - 1 = 0$$
+---
+## Standard Form 
+When expressing an optimisation problem in a form that computer solvers (in Python or Julia) expect, **all inequality constraints are typically written as less than or equal to zero** ($g(\underline{x}) \le 0$). To convert our calorie constraint ($\tilde{g}_1(\underline{x}) \ge 2000$) into standard form, we subtract $\tilde{g}_1(\underline{x})$ from $2000$: $$g_1(\underline{x}) = 2000 - \tilde{g}_1(\underline{x}) = 2000 - [450,\; 300,\; 700] \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \le 0$$ This works because if $\tilde{g}_1(\underline{x})$ must be at least $2000$, subtracting it from $2000$ guarantees the result is less than or equal to $0$.
 
 ---
-**General form of optimisation**:
-Pretty much any optimisation can be framed in this way.  $$\min_{\underline{x} \in \mathbb{R}^n} f(\underline{x})$$subject to 
-- $g(\underline{x}) \le 0$ (inequality constraints) 
-- $h(\underline{x}) = 0$ (equality constraints)
-- Where $g$ and $h$ are vector-valued functions
----
-**General form of linear optimisation problem (Linear Program):**
-Let's say $f$ is a linear function. So it's the dot product of a set of weights which we're going to call C.
-- $c$ is the vector of fixed numbers, i.e. fruit costs. 
-- $x$ are the optimisation variables that we want to find the answer to.
-$$\min_{\underline{x} \in \mathbb{R}^n} f(\underline{x}) = \underline{c}^T \underline{x}$$
-Subject to:
-- $A\underline{x} \le \underline{b}$
-- There is no equality constraint here here. But it can also be written in standard inequality form as $g(\underline{x}) = A\underline{x} - \underline{b} \le 0$.)
-- Equality constraints don't need their own separate category because any single equality constraint can be rewritten as **two opposing inequality constraints**
-- Since both can be absorbed directly into the $A\underline{x} \le \underline{b}$ matrix system, the inequality form is completely general. $$h(\underline{x}) = 0 \iff \begin{cases} h(\underline{x}) \le 0 \\ -h(\underline{x}) \le 0 \end{cases}$$
-The goal here is to present any constraints in the standard form in matrix representation
-$$\underline{c}^T = [3.99, 1.49, 4.99]$$
-$$A\underline{x} = \begin{bmatrix} 
--450 & -300 & -700 \\ 
--9 & 0 & -4 \\ 
-1 & 0 & 0 \\ 
--1 & 0 & 0 \\ 
--1 & 0 & 0 \\ 
-0 & -1 & 0 \\ 
-0 & 0 & -1 
-\end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \quad b = \begin{bmatrix} -2000 \\ -100 \\ 1 \\ -1 \\ 0 \\ 0 \\ 0 \end{bmatrix} \quad \begin{pmatrix} 
-\text{- calories less than -2000} \\ 
-\text{- protein } < -100 \\ 
-\text{more than one burger} \\ 
-\text{less than one burger} \\ 
-\text{positivity constraint} \\ 
-\text{positivity constraint} \\ 
-\text{positivity constraint} 
-\end{pmatrix}$$
-The complexity of this matrix demonstrates that a key part of optimisation is massaging constraints into the correct form. 
+### General Form of Optimisation
+Using this standard-form convention, almost any optimisation problem—linear or nonlinear—can be framed as: $$\begin{aligned} \min_{\underline{x} \in \mathbb{R}^n} \quad & f(\underline{x}) \\ \text{subject to} \quad & g(\underline{x}) \le 0 \quad \text{(inequality constraints)} \\ & h(\underline{x}) = 0 \quad \text{(equality constraints)} \end{aligned}$$ where $g$ and $h$ are vector-valued functions (evaluated element-wise).
 
 ---
-**Infeasibility:**
-$$\min_{\underline{x}} f(\underline{x})$$
-subject to $$\begin{bmatrix} 1 & 2 \\ 3 & 5 \end{bmatrix} \underline{x} = \underline{0}$$
-What can we say about the kernel of this matrix?
-- The rank is 2 because the columns are linearly independent. The problem is invertible.
-- Together they are going to form a basis of R^2
-- The image we things we can to is spanned by these columns which is all of R^2
-- he image of A is everything R2
-- Rank nullity theorem says that the dimension of the image of A, which is the rank of A, is two plus the dimension of the kernel.
-- The nullity of 0. 
-- Therefore the Kernel is 0, i.e. 2+0=2.
-- $Ker(A) = {\underline{0}}$
-- There is no kernel except the trivial one that x equals zero.
+### General Form of a Linear Optimisation Problem (Linear Program) 
+When the objective $f$ and all constraints are linear (or affine), the problem is called a **Linear Program (LP)**. Here, $f(\underline{x})$ is the dot product of fixed cost weights $\underline{c}$ and decision variables $\underline{x}$: $$\begin{aligned} \min_{\underline{x} \in \mathbb{R}^n} \quad & f(\underline{x}) = \underline{c}^T \underline{x} \\ \text{subject to} \quad & A\underline{x} \le \underline{b} \end{aligned}$$**No separate equality category is needed:** Any single equality constraint can be rewritten as two opposing inequality constraints and absorbed directly into $A\underline{x} \le \underline{b}$ (which can also be written in standard inequality form as $g(\underline{x}) = A\underline{x} - \underline{b} \le 0$): $$h(\underline{x}) = 0 \iff \begin{cases} h(\underline{x}) \le 0 \\ -h(\underline{x}) \le 0 \end{cases}$$Packing all of our shopping constraints—calories, protein, buying **exactly 1 burger** ($x_1 \le 1$ and $x_1 \ge 1$), and non-negative item counts ($x_i \ge 0$)—into a single $A\underline{x} \le \underline{b}$ matrix system gives: $$\underline{c}^T = [3.99,\; 1.49,\; 4.99]$$$$A\underline{x} = \begin{bmatrix} -450 & -300 & -700 \\ -9 & 0 & -4 \\ 1 & 0 & 0 \\ -1 & 0 & 0 \\ -1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \le \begin{bmatrix} -2000 \\ -100 \\ 1 \\ -1 \\ 0 \\ 0 \\ 0 \end{bmatrix} \quad \begin{pmatrix} \text{-calories} \le -2000 \;\; (\text{at least 2000 kcal}) \\ \text{-protein} \le -100 \;\; (\text{at least 100g protein}) \\ x_1 \le 1 \;\; (\text{at most one burger}) \\ -x_1 \le -1 \;\; (\text{at least one burger}) \\ -x_1 \le 0 \;\; (\text{non-negativity: } x_1 \ge 0) \\ -x_2 \le 0 \;\; (\text{non-negativity: } x_2 \ge 0) \\ -x_3 \le 0 \;\; (\text{non-negativity: } x_3 \ge 0) \end{pmatrix}$$ The size of this matrix demonstrates a key practical reality of optimisation: much of the work lies in massaging real-world rules into the exact standard matrix form a solver expects.
 
-This means the only solution to this optimisation problem is $\underline{x}$ = $[0,0]$. 
+> We make the parameters negative because the solver only accepts `≤` (less-than-or-equal-to) signs, where as, most real-world problems are **`≥` (greater-than-or-equal-to)**. Note that the 3$^{rd}$ rule remains positive, thats because "at least one burger" is already a $A\underline{x} \le \underline{b}$ constraint. 
+---
+## Feasible Set & Infeasibility
+_Once we add constraints, what valid options are actually left—and what happens when the constraints contradict each other?_
 
-The "feasible set" is the set of options we are allowed from our constraints. This is case there is only 1 option, the 0 zero. 
+The **feasible set** is the set of all input options $\underline{x}$ that satisfy every constraint simultaneously.
+##### Case 1: A Trivial (Single-Point) Feasible Set
+Consider the following constrained problem:
 
-It is possible to constrain a problem where the feasible set has nothing in it, i.e. x < 2 and x > 3. The problem is infeasible. 
+$$\begin{aligned}
+\min_{\underline{x} \in \mathbb{R}^2} \quad & f(\underline{x}) \\
+\text{subject to} \quad & \begin{bmatrix} 1 & 2 \\ 3 & 5 \end{bmatrix} \underline{x} = \underline{0}
+\end{aligned}$$
+Because the constraint is $A\underline{x} = \underline{0}$, the feasible options are the vectors in the **kernel (null space)** of $A$:
+* **Rank = 2:** The two columns of $A$ are linearly independent, so $A$ is invertible and its columns form a basis for $\mathbb{R}^2$.
+* **Image = $\mathbb{R}^2$:** The outputs $A\underline{x}$ can reach all of $\mathbb{R}^2$ ($\dim(\text{Im}(A)) = 2$).
+* **Nullity = 0:** By the **Rank–Nullity Theorem** ($\text{rank}(A) + \text{nullity}(A) = 2$), we get $2 + 0 = 2$, so $\dim(\ker(A)) = 0$.
+* **Trivial Kernel:** $\ker(A) = \{\underline{0}\}$, meaning the only vector mapped to $\underline{0}$ is the zero vector itself.
 
-The feasible options are in the kernel of $A$. 
+Therefore, the feasible set contains **only 1 option**: $\underline{x} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}$ (no matter what $f(\underline{x})$ is).
+##### Case 2: Infeasibility (Empty Feasible Set)
+If we over-constrain a problem so that no vector can satisfy all constraints at once—for example, requiring both $x < 2$ and $x > 3$—the feasible set is empty ($\emptyset$). In this case, no solution exists and the problem is **infeasible**.
 
 ---
-### Quadratic (Least-Square) Program
-$$\underline{x}^T Q \underline{x} = \begin{bmatrix} x_1 & x_2 \end{bmatrix} \begin{bmatrix} 1 & 3 \\ 2 & 5 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
-This comes out as a scalar
-$$\underbrace{\begin{bmatrix} x_1 & x_2 \end{bmatrix}}_{1 \times 2} \underbrace{\begin{bmatrix} 1 & 3 \\ 2 & 5 \end{bmatrix}}_{2 \times 2} \underbrace{\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}}_{2 \times 1}$$
-$$(1 \times 2) \cdot (2 \times 2) \cdot (2 \times 1) \longrightarrow 1 \times 1$$
-A $1 \times 1$ matrix is just a single expression (a scalar), not a vector or a grid.
+## Quadratic Programs (QP) 
+A **Quadratic Program (QP)** minimises a cost function made of a **quadratic form** ($\underline{x}^T Q \underline{x}$) plus an optional **linear term** ($\underline{c}^T \underline{x}$), subject to **linear constraints**: $$\begin{aligned} \min_{\underline{x} \in \mathbb{R}^n} \quad & f(\underline{x}) = \underline{x}^T Q \underline{x} + \underline{c}^T \underline{x} \\ \text{subject to} \quad & A\underline{x} \le \underline{b} \end{aligned}$$**Quadratic objective + linear constraints:** Keeping the constraints linear preserves **convexity** (when $Q$ is positive semi-definite), which makes solving fast and reliable. 
 
 ---
-This type of expression is called the quadratic form
-$$\underline{x}^T Q \underline{x} = \sum_{i=1, j=1}^{n} Q_{ij} x_i x_j$$
-The formula $\sum_{i=1, j=1}^{n} Q_{ij} x_i x_j$ is just a compact way of saying: _"Pair up every $x_i$ with every $x_j$, multiply them by the matrix entry $Q_{ij}$ at row $i$, column $j$, and add them all together."_
+### 1. The Building Block: Quadratic Form ($\underline{x}^T Q \underline{x}$) 
+A **quadratic form** takes a square matrix $Q$ and a vector $\underline{x}$ and collapses them into a single **scalar** expression: $$\underbrace{\begin{bmatrix} x_1 & x_2 \end{bmatrix}}_{1 \times 2} \underbrace{\begin{bmatrix} 1 & 3 \\ 2 & 5 \end{bmatrix}}_{2 \times 2} \underbrace{\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}}_{2 \times 1} \;\longrightarrow\; (1 \times 1 \text{ scalar})$$ In summation notation, it pairs every $x_i$ with every $x_j$, multiplies by $Q_{ij}$, and sums them all up: 
+$$\underline{x}^T Q \underline{x} = \sum_{i=1}^{n} \sum_{j=1}^{n} Q_{ij} x_i x_j$$
+
+| Stage                                                                                  | Description                                                                                                               | Formula                                                                                                                                           |
+| :------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Stage 1:** Matrix $\times$ Column Vector ($Q\underline{x}$)                          | Produces a vector of degree-1 (linear) expressions.                                                                       | $\begin{bmatrix} 1 & 3 \\ 2 & 5 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} x_1 + 3x_2 \\ 2x_1 + 5x_2 \end{bmatrix}$ |
+| **Stage 2:** Row Vector $\times$ New Column Vector ($\underline{x}^T(Q\underline{x})$) | Multiplies every degree-1 term by another $x$, bumping every term to degree 2.                                            | $\begin{bmatrix} x_1 & x_2 \end{bmatrix} \begin{bmatrix} x_1 + 3x_2 \\ 2x_1 + 5x_2 \end{bmatrix} = x_1(x_1 + 3x_2) + x_2(2x_1 + 5x_2)$            |
+| **Stage 3:** Expand & Combine Like Terms                                               | Grouping the off-diagonal cross-terms ($3x_1x_2 + 2x_2x_1 = 5x_1x_2$) gives a pure **degree-2 multivariable polynomial**. | $= x_1^2 + 5x_1x_2 + 5x_2^2$                                                                                                                      |
 
 ---
-This actually breaks down into a polynomial: 
-$= \begin{bmatrix} x_1 & x_2 \end{bmatrix} \begin{bmatrix} x_1 + 3x_2 \\ 2x_1 + 5x_2 \end{bmatrix}$
-$= x_1^2 + 5x_2^2 + 5x_1 x_2$
+### 2. Worked Example: Least-Squares Polynomial Fitting 
+A classic example of an unconstrained QP is fitting a polynomial curve to data points $(x_i, y_i)$. 
 
-**Stage 1: Matrix $\times$ Column Vector ($Q\underline{x}$)**
-Multiplying the $2 \times 2$ matrix of constants by the $2 \times 1$ vector of variables produces a new vector where every entry is a **degree-1 (linear)** expression:
-$$\begin{bmatrix} 1 & 3 \\ 2 & 5 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1x_1 + 3x_2 \\ 2x_1 + 5x_2 \end{bmatrix}$$
-**Stage 2: Row Vector $\times$ New Column Vector ($\underline{x}^T (Q\underline{x})$)** Next, you take the dot product of $\begin{bmatrix} x_1 & x_2 \end{bmatrix}$ with that result. This multiplies every degree-1 term by another $x$, bumping every term up to **degree 2**:
-$$\begin{bmatrix} x_1 & x_2 \end{bmatrix} \begin{bmatrix} x_1 + 3x_2 \\ 2x_1 + 5x_2 \end{bmatrix} = x_1(x_1 + 3x_2) + x_2(2x_1 + 5x_2)$$
-**Stage 3: Expand and Combine Like Terms** Distributing the variables gives you standard polynomial terms:
-$$= x_1^2 + 3x_1x_2 + 2x_2x_1 + 5x_2^2$$
-Since $x_1x_2$ and $x_2x_1$ are the same, you combine the off-diagonal terms ($3 + 2 = 5$):
-$$= x_1^2 + 5x_1x_2 + 5x_2^2$$
-Because every term $Q_{ij}$ is a product of two variables ($x_i x_j$), every single term in the resulting polynomial has a total degree of 2—which is why it is called a **quadratic** form.
+**Step 1 — Write predictions as matrix multiplication:** 
+We represent a cubic polynomial as a dot product with learned weights $\underline{w}$, and stack all data instances into a design matrix $A$ (pre-computing powers of $x$): $$A = \begin{bmatrix} 1 & x_1 & x_1^2 & x_1^3 \\ 1 & x_2 & x_2^2 & x_2^3 \\ 1 & x_3 & x_3^2 & x_3^3 \\ \vdots & \vdots & \vdots & \vdots \end{bmatrix}, \qquad \underline{w} = \begin{bmatrix} w_0 \\ w_1 \\ w_2 \\ w_3 \end{bmatrix}, \qquad \underline{y} = \begin{bmatrix} y_1 \\ y_2 \\ y_3 \\ \vdots \end{bmatrix}$$ Our model's predictions for every row are simply $\hat{\underline{y}} = A\underline{w}$. 
 
-> Before you choose specific numbers for $x_1$ and $x_2$, the expression $f(\underline{x}) = \underline{x}^T Q \underline{x}$ **is** literally a multivariable polynomial function
+**Step 2 — Minimise the squared residuals ($L_2$ norm squared):** 
+Least-squares regression minimises the squared $L_2$ norm of the residual vector $\underline{v} = \underline{y} - A\underline{w}$ (remembering that $\|\underline{v}\|_2^2 = \underline{v}^T \underline{v} = \sum v_i^2$): $$\min_{\underline{w} \in \mathbb{R}^4} \|\underline{y} - A\underline{w}\|_2^2 = (\underline{y} - A\underline{w})^T (\underline{y} - A\underline{w})$$ **Step 3 — Expand into QP standard form:** 
+Multiplying out the transpose product gives: $$= \underline{y}^T \underline{y} - 2\underline{y}^T A\underline{w} + \underline{w}^T A^T A\underline{w}$$Because $\underline{y}$ and $A$ are **known data** and $\underline{w}$ is the **decision variable**, the constant $\underline{y}^T \underline{y}$ doesn't affect where the minimum occurs and can be dropped. 
 
----
-#### Quadratic Program
-This is the general form. You're minimising a cost function which is a quadratic form ($\underline{x}^T Q \underline{x}$) plus a linear term  ($\underline{c}^T \underline{x}$) (optionally), subject to linear constraints.
-- Quadratic objective.
-- Linear Constraints
-$$\min_{\underline{x}} f(\underline{x}) = \underline{x}^T Q \underline{x} + \underline{c}^T \underline{x}$$ subject to $$A\underline{x} \le \underline{b}$$
-Only linear constraints preserve convexity which makes solving quick and easier. 
+This leaves an **unconstrained Quadratic Program**: $$\min_{\underline{w}} \quad \underline{w}^T Q \underline{w} + \underline{c}^T \underline{w} \qquad \text{where } Q = A^T A \;\text{ and }\; \underline{c}^T = -2\underline{y}^T A$$ **What each piece is doing intuitively:** 
+* **Linear pull ($\underline{c}^T = -2\underline{y}^T A$):** Multiplying known targets $\underline{y}^T$ by known features $A$ collapses all raw data into a single fixed row vector (e.g., $[-14.2,\; -38.5,\; -112.0,\; -340.1]$), measuring how strongly each basis feature ($1, x, x^2, x^3$) correlates with $\underline{y}$ and pulling $\underline{w}$ toward matching the data. 
+* **Quadratic curvature ($Q = A^T A$):** Penalises large weights quadratically so $\underline{w}$ settles at a finite minimum rather than overshooting to $-\infty$. > 
 
-A example of a quadratic program is fitting a polynomial to data. We can easily represent a polynomial as a matmul/dot product where $w_n$ are the coefficients of the polynomial. $$f(\underline{x}, \underline{w}) = \begin{bmatrix} 1 & x & x^2 & x^3 \end{bmatrix} \begin{bmatrix} w_0 \\ w_1 \\ w_2 \\ w_3 \end{bmatrix}$$
-Similarly, we can think of data as a matrix where each row is a data instance. In this matrix we have pre-polynomialed the inputs. We have also inputted values to the 3rd degree, though our example will be 2d so we don't need all this, its just good form. 
-$$A = \begin{bmatrix} 1 & x_1 & x_1^2 & x_1^3 \\ 1 & x_2 & x_2^2 & x_2^3 \\ 1 & x_3 & x_3^2 & x_3^3 \\ \vdots & \vdots & \vdots & \vdots \end{bmatrix} \qquad \underline{y} = \begin{bmatrix} y_1 \\ y_2 \\ y_3 \\ \vdots \end{bmatrix}$$
-Prediction for each line, and therefore data points:
-$$\hat{\underline{y}} = A\underline{w}$$
-
-Least squares regression is minimising the $L_2$ norm between the data and the row-wise predictions. Also known as minimising the residuals ($v$): 
-$$ \min_{\underline{w} \in \mathbb{R}^3} \|\underline{y} - A\underline{w}\|_2^2$$
-$$\|\underline{v}\|_2^2 = \underline{v}^T \underline{v} = v_1^2 + v_2^2 + \dots$$
->Reminder: the L2 norm is the square root of the sum of things squared.
-
-If you expand out the $L_2$ norm you get:
-$$\|\underline{y} - \hat{\underline{y}}\|_2^2 = (\underline{y} - \hat{\underline{y}})^T (\underline{y} - \hat{\underline{y}})$$
-This is because the L2 norm squared is the same as doing the dot product with itself, e.g. the "thing" transpose itself. 
-
-If we expand this out and input $A\underline{w}$ where appropriate we get: $$= \underline{y}^T \underline{y} - 2\underline{y}^T A\underline{w} + \underline{w}^T A^T A\underline{w}$$
-This is a new expression for the objective function that we're trying to minimise, recalling that we started with the $L_2$ norm squared. 
-
-This is now a quadratic problem. It's got a quadratic form ($\underline{w}^T A^T A\underline{w}$) and a linear term ($2\underline{y}^T A\underline{w}$) 
-
-> Recall that $y$ and $A$ are forms of known data, $w$ are the "learned" coefficients that we change to optimise the objective. 
-
-Fitting a polynomial to data is an unconstrained quadratic program:
-
-Minimise $\underline{w}^T Q \underline{w} + \underline{c}\underline{w}$ 
-	where $Q = A^T A, c = 2\underline{y}^T A$
-
-> When you multiply $\underline{y}^T A$, you are multiplying **known numbers by known numbers** (features by targets). That collapses all of your raw training data down into a single fixed row vector of constants (e.g., $\begin{bmatrix} -14.2 & -38.5 & -112.0 & -340.1 \end{bmatrix}$). Recalling however that in $A$, each column corresponds to one basis feature ($\underline{1}, \underline{x}, \underline{x}^2, \underline{x}^3$).
-> 
-> It tells the optimizer how strongly each polynomial term ($1, x, x^2, x^3$) correlates with the observed data $\underline{y}$, pulling the weights $\underline{w}$ in the direction that best matches the measurements while the quadratic term $\underline{w}^T A^T A \underline{w}$ prevents the weights from overshooting.
-
-In summary, we've expressed the outputs of our model on a graph and we want to fit a line. A line matches any $x$ value to a $y$ value. We are expressing the outputs of our model as a matrix multiplication ($\hat{y} = Aw$) using a clever, polynomial form of matrix. Then we are trying minimise the sum of the squared deviations between our line, our model, and the actual data.
-
-Finally, by doing some nice linear algebra trickery, we're expressing that as something transpose times itself, which we can actually multiply out. This is what starts as the $L^2$ norm and turns into $\underline{w}^T Q \underline{w} + \underline{c}\underline{w}$ which quadratic problem which has a linear and quadratic term. 
-
-This is a problem that can be solves using a quadratic program package in Python.
-
-A key part of this work through is to highlight that with some manipulation and tricks a problem can be reformed into something that is expressed as linear or quadratic programs which then can be easily solved. Thats the key trick to being good at optimisation. 
+> **Key Takeaway:** A huge part of being effective at optimisation is using linear algebra manipulations like this to massage a messy real-world objective into a standard LP or QP template that a solver can handle out of the box.
 
 --- 
-### When can we skip to NN optimisation 
-Linear and quadratic programs $\subset$ convex problems
-Convex programs are superior to neural networks
- - Faster
- - Accuracy and optimality
- - Easy to code
----
-### Zoology of Optimisation
-This is the general form of all constrained optimisation programs: $$\min_{\underline{x} \in \mathbb{R}^n} f(\underline{x})$$ subject to $$g(\underline{x}) \le 0, \qquad h(\underline{x}) = 0$$
-It has specific constraints on $f$, $g$ and $h$. The more structure you put the better algorithms you can use.
-
-But more generally, the challenge of optimisation is finding a nice room for your objectives and constraints and all of that as an art. Some of it is relaxing your problem, saying, oh, let's solve a slightly different problem.
+#### The Optimisation Landscape ("Zoology")
+Before jumping into how solvers actually find answers, it helps to see how problem types fit together:
+$$\text{Linear Programs (LP)} \;\subset\; \text{Quadratic Programs (QP)} \;\subset\; \text{Convex Problems} \;\subset\; \text{General Non-Convex (e.g., Neural Networks)}$$
+* **Why not jump straight to Neural Network optimisers?** Whenever a problem can be framed as a **convex problem** (like an LP or QP), convex solvers are vastly superior: they are **faster**, mathematically guarantee finding the **true global optimum** (rather than getting stuck in local minima), and are **easy to specify** in solver packages (such as `CVXPY` in Python or `JuMP` in Julia).
+* **The Art of Formulation:** Looking back at the general constrained form ($\min f(\underline{x})$ s.t. $g(\underline{x}) \le 0, \; h(\underline{x}) = 0$), the more mathematical structure you preserve in $f$, $g$, and $h$, the stronger the algorithm you can use. Much of real-world optimisation is the art of **relaxation**—slightly modifying a hard problem so it fits into a fast convex class.
+* **The Solver Roadmap:** Constrained problems are harder to solve directly, so we start by learning **unconstrained optimisation** (ignoring $g$ and $h$). Later, we will use a clever trick called the **Lagrangian** to convert constrained problems into unconstrained ones.
 
 ---
-### How do optimisers actually solve? 
-We've talked about expressing an optimisation problem. We've said that kV can solve it for you, but what's going on under the hood? This is a multiple week learning process but to start: 
-
-First thing we're going to do is think about **unconstrained optimisation** because that's easier, e.g. forget about $g$ and $h$. 
-
-> Quick look forward: To do constrained optimisation, we're going to do the sneaky trick where we turn the constrained problem into a different unconstrained problem. And then if we know how to do. Unconstrained everything's good. And that's called Lagrangian.
-
-$f(x) = x^2$
-derivative at the min? $f'(x) = 0$, meaning the rate of change per unit of $x$ is $0$. 
-
-is zero-derivative a necessary condition? yes
-
-is zero-derivative a sufficient condition? no, there could be a flat bit of a wave, that is not the min, e.g. the top of a sine wave. 
-
----
-### Necessary to have a zero derivative at min
-Remember we can draw a tangent at any function which is the slope it kisses at the point we're interested in.
-
-By the definition of a derivative, if we take a step $\Delta x$ in a direction, the change to our function is going to be the derivative times the step, which is what I've got here.
+#### Solving Unconstrained Optimisation (1D Intuition)
+Consider a simple unconstrained function like $f(x) = x^2$. How does an algorithm find the minimum without seeing the whole graph at once?
+##### 1. First-Order Necessary Condition ($f'(x) = 0$)
+At a smooth minimum, the tangent line is completely flat—the rate of change is zero:
+$$f'(x) = 0$$
+* **Is $f'(x) = 0$ a *necessary* condition?** **Yes** (for smooth unconstrained functions, you cannot be at the bottom of a valley if the ground is still sloping).
+* **Is $f'(x) = 0$ a *sufficient* condition?** **No.** A flat slope only tells you that you are at a **stationary point**—you could be at a minimum, the peak of a hill (like the top of a sine wave), or a flat terrace in the middle of a slope.
+##### 2. Stepping Downhill (Linear Approximation)
+By the definition of a derivative, if we take a small step $\Delta x$, the change in our function is approximately the slope times the step:
 $$f(x + \Delta x) \approx f(x) + f'(x)\Delta x$$
-If the slope is positive $f'(x) > 0$ then we take a step $\Delta x$ in the negative direction $<0$. And visa verse for $f'(x) < 0$. Until we reach a flat slope. 
+To make $f(x + \Delta x)$ smaller than $f(x)$, we always step in the **opposite direction of the slope**:
+* If $f'(x) > 0$ (sloping up to the right), choose $\Delta x < 0$ (step left).
+* If $f'(x) < 0$ (sloping down to the right), choose $\Delta x > 0$ (step right).
+* Repeat until $f'(x) \approx 0$.
+##### 3. The Second Derivative Test (Curvature)
+Because stopping at $f'(x) = 0$ could land us on a peak instead of a valley, we check the **second derivative** $f''(x)$—the rate of change of the slope, which measures **curvature**:
 
-However, it is not sufficient to stop at a flat because this could be a maximum. How do we know were not at a maximum
-- $f'(x)$ is the slope at $x$ 
-- The geometric interpretation of the the second derivative ($f''(x)$) is the rate of change, of the rate of change, of the function, which is curvature.
-- Second derivative is the rate of change of the slope.
-- Therefore, even at a flat where the first derivative is $0$ we will have some information on the curve itself. 
--  If the curvature is negative you're at a global you're at a local maximum.
-- If the curvature is positive it's a bowl. You're at a local minimum.
+| Curvature at $f'(x) = 0$ | Geometric Shape | Classification |
+| :--- | :--- | :--- |
+| **$f''(x) > 0$** (positive) | Upward bowl ($\cup$) | **Local Minimum** (a valley bottom) |
+| **$f''(x) < 0$** (negative) | Downward arch ($\cap$) | **Local Maximum** (a hill peak) |
+| **$f''(x) = 0$** (zero) | Flat terrace / inflection (e.g., $x^3$ at $0$) | **Inconclusive / Inflection Point** (neither min nor max) |
 
-This is called the second derivative test. It's not sufficient to have zero derivative at an extremum.
-
-You could also have stationary points which are neither minimum or maximum, they are just kinks in the middle. They are local minimum, not global. 
+> **Local vs. Global Minima:** Even when $f'(x) = 0$ and $f''(x) > 0$, calculus only guarantees a **local minimum** (the lowest point in your immediate neighborhood). In non-convex functions, there may be a much deeper valley elsewhere—the **global minimum**. (In convex problems, any local minimum is automatically the global minimum.)
+---
+## Vector Calculus
+So far, we have worked with single-variable calculus—functions mapping one input ($x$) to one output ($y$). **Vector calculus** blends linear algebra with calculus to handle functions with **multiple inputs** and potentially **multiple outputs** (starting here with a single scalar output).
 
 ---
-### Vector Calculus
-The calculus we've done so far where there's an $x$ value and a $y$ value functions from one input to one output. We are now going to move onto vector calculus. Linear algebra plus calculus all mixed up so that functions where there are more than one inputs and potentially more than one output (starting with one output).
 
+### 1. Multiple Optimisation Variables & Function Types 
+When optimising over multiple decision variables, our input becomes a vector: $$f(\underline{x}) = x_1^2 + 3x_2^2, \qquad \underline{x} = \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
+Visualising two inputs ($x_1, x_2$) against one output ($f(\underline{x})$) requires a **3D surface**, or a **2D contour plot** that represents output height using colour bands and level curves: 
+
+![[3d_2_vars.png|3d playn with two vars against the output f(x)|255]]                     ![[contour_plot.png|contour plot|example of a contour plot birds eye view|173]]
+
+Just like in 1D, the minimum sits at the **flat bottom** of the bowl—except now we must define "flatness" across multiple independent variables at once. **Multivariable Function Classifications:** 
+* **Scalar-valued function** (multiple inputs $\rightarrow$ single scalar output): 
+$$f(x_1, x_2) = 3x_1^2 + 5x_1 x_2$$
+* **Vector-valued function** (multiple inputs $\rightarrow$ vector of outputs): 
+* $$\underline{f}(x_1, x_2) = \begin{bmatrix} 3x_1^2 + 5x_1 x_2 \\ x_2^2 + 3x_1 \sin(x_2) \end{bmatrix}$$
 ---
-#### Multiple Optimisation Variables
-$f(x) = x_1^2 + 3x_2^2 \qquad x = \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$
+### 2. Contour Plots & Cross Sections 
+Think of a contour plot like a topographic map: $z = f(x_1, x_2)$, where $x_1$ is longitude, $x_2$ is latitude, and $z$ is altitude. On a surface, **steepness depends on which direction you walk**. To measure steepness along a single axis, we slice the surface with a **cross section** by freezing one variable at a constant value (e.g., $x_2 = n$): 
 
-Plotting this required a 3d plane, this is because we have two variables ($x_1$ and $x_2$) to be plotted against the output $f(x)$. Another way to view this is through a contour plot, this decomposed the output of $f(x)$ into colours. 
+![[cross_section_1.png| contour plot with a cross function line at x_2 = n]]
 
-![[3d_2_vars.png|3d playn with two vars against the output f(x)|255]]    ![[contour_plot.png|contour plot|220]]
-
-Here, we also want to find the minimum and the intuition appears to be the same, its the flat at the bottom of the plane. 
-
-Most importantly, we now need to express flatness in calculus terms with the additional complication. Two variables, not one. Calculus with multiple independent variables. 
-
----
-#### Multivariable Functions Classifications
-
-**Scalar function (single output)**: $f(x_1, x_2) = 3x_1^2 + 5x_1 x_2$
-- This has multiple inputs but a single output.
-
-**Vector-valued function**: $f(x_1, x_2) = \begin{bmatrix} 3x_1^2 + 5x_1 x_2 \\ x_2^2 + 3x_1 \sin(x_2) \end{bmatrix}$
-- This has multiple inputs but also multiple outputs (in vector form).
-#### Contour Plots
-Using contour plots to visualise a scale output function with multiple inputs. 
-
-A common contour scale is literal maps and their contour lines: $z = f(x_1, x_2)$
-- $z$: altitude
-- $x_1$: longitude
-- $x_2$: longitude
-
-Derivatives are now steepness in a particular direction. The direction being the way that the contour is climbing. 
-
-So how are we going to incorporate direction in our notion of derivatives?
-
----
-#### Cross Sections
-$f(x_1, x_2) = 3x_1^2 + 5x_1 x_2$
-
-We are going to use cross sections: 
-![[cross_section_1.png| cross |300]]
-
-Here we fix on of the independent variables at a certain point, e.g. $x_2 = n$
-
-Therefore, along this cross section, it just the function of $x_1$. $x_2$ is fixed, therefore, only one variable can change along this cross function
-
-This allows us to model the behaviour of $f(x_1,n)$ whilst keeping $x_2$ fixed and varying only $x_1$, e.g. $f(x_1, -5)$. 
-
-![[cross_section_2_fixed.png|cross section where we keep x_2 fixed and vary x_1 to change theouptut f(x_1n)]]
-
-The way we intuitive interpret this is by following the adventure of the contour lines along this fixed dimension. In our example, for highly negative values of $x_1$ the contours start high (light), quickly drop before settling in a low range where there is a large gap between the next contour and slightly and slowing rise at the end towards high values of $x_1$.
-
-Note, because this is just a function of one variable we can easily take the derivative. Do do this we take the function $f(x_1, x_2) = 3x_1^2 + 5x_1 x_2$ and in place of a variable put a fixed number, e.g. $x_2=-5$ to make the formula $f(x_1, -5) = 3x_1^2 - 25x_1$.
-
-Taking the derivative of this gives us:
-- $g(x) = f(x,-5)$
-- $g'(x) = 6x^2 - 25$ 
-
-This is called a **partial derivative**. We've kept something fixed and said it doesn't have a slope. Then we are seeing how the function changes when we are only changing $x_1$ and keeping $x_2$ fixed. 
-
----
-#### Partial Derivatives
-We can do this more generally in maths by asking, whats the steepness if I only move in the $x_1$ direction? $$\frac{\partial f}{\partial x_1}(x_1, x_2) = 6x_1 + 5x_2$$
-> Note, this is the sign ($\partial$) for partial derivative. 
-
-Here, we are just doing normal calculus derivative of $f$ but treating $x_2$ as a number, not a variable.
-
-If standing alone, the constant becomes 0
-- e.g. $\frac{\partial}{\partial x_1}(3x_1^2 + 4x_2^2) = 6x_1 + 0$
-
-If attached is stays whilst the independent variable is differentiated
-- e.g. $\frac{\partial}{\partial x_1}(5x_2 \cdot x_1) = 5x_2 \cdot (1) = 5x_2$
-
-We are only using 2 independent variables here but if there are more, we treat all variables, apart from the desired, as constants. 
-
-This is called "this is called the partial derivative with respect to $x_1$".
-
----
-#### Directional Derivatives
-What is we are not interested in completely horizontal or vertical direction?
-
-Say we want $v = [3, 1]$ 
-
-Fortunately this is relatively simple because fixing $x_1$ and $x_2$ and taking their partial derivatives forms a basis. Therefore, the route to achieving $v = [3, 1]$ is through a dot product. 
-
-This just says, we are going 3 steps in the $x_1$ direction and 1 step in the $x_2$ direction to form a  new vector:
-$$3\frac{\partial f}{\partial x_1} + 1\frac{\partial f}{\partial x_2}$$
-So in a sense, when we're calculating this, we're saying work three steps in the X1 direction and then one step in the x2 direction. Add all the increments you got from each step. And that's your directional derivative.
-
-This is the directional derivative: 
-$$= \begin{bmatrix} 3 & 1 \end{bmatrix} \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\[1em] \dfrac{\partial f}{\partial x_2} \end{bmatrix}$$
-   ![[partial_Deriviate_basis.png|partial derivative basis|275]]
-
-The other name of directional derivatives is the **gradient**. 
-
-When you see a nabla ($\nabla$) in maths that means the gradient of this function $f(x, y)$ which means the **vector of partial derivatives**.
-$$\nabla f(x, y) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1}(x, y) \\[1em] \dfrac{\partial f}{\partial x_2}(x, y) \end{bmatrix}$$
-The gradient function is: $\nabla f : \mathbb{R}^2 \to \mathbb{R}^2$
-
----
-#### Partial Derivatives and Finding the Flat Bottom
-Back to contour plots 
-
-what does it mean for it to be flat at the bottom? Flat is going to mean that every directional derivative is zero.
-
-If you go in the $x_1$ direction, it's flat. If you go in the $x_2$ direction, it's flat.
-
-So a necessary condition on the minimum for a function of many variables is that every single partial derivative is zero, in the same way that for one variable only one zero, the derivative is zero. $$\langle \nabla f, v \rangle = \begin{bmatrix} v_1 & v_2 \end{bmatrix} \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\[1em] \dfrac{\partial f}{\partial x_2} \end{bmatrix} = 0 \quad \forall v$$
-> $\langle \nabla f, v \rangle$ this specifically means the gradient dot prodded with $v$. 
-
-For it to be flat, it has to be flat in every direction. With multiple variables, that's only going to be true if the gradient vector itself is a vector of zeros.
+Along this slice ($x_2 = -5$), $x_2$ cannot change, turning $f(x_1, x_2) = 3x_1^2 + 5x_1 x_2$ into a standard **1D function** of $x_1$ alone: $$g(x_1) = f(x_1, -5) = 3x_1^2 - 25x_1$$ Walking along this slice on the contour plot, the height starts high (light) for very negative $x_1$, drops steeply into a wide, flat valley (large gaps between contour lines), and then rises gently again as $x_1$ grows large. * Because $g(x_1)$ is 1D, we can differentiate it normally: 
+$$g'(x_1) = 6x_1 - 25$$
+![[cross_section_2_fixed.png|cross section where we keep x_2 fixed and vary x_1 to change theouptut f(x_1n)|474]]
 
 
 ---
-#### Vector Valued Functions
-> The core idea here is to break a vector-valued function into stacked scalar functions, taking the gradient of each scalar function, and stacking those gradients into a matrix (commonly called the **Jacobian matrix**).
+### 3. Partial Derivatives ($\partial$) 
+Taking the derivative while holding all other variables constant is called a **partial derivative** (written with $\partial$ instead of $\mathrm{d}$). It asks: *"What is the steepness if I move purely in the $x_1$ direction?"* $$\frac{\partial f}{\partial x_1}(x_1, x_2) = 6x_1 + 5x_2$$ **Rules of thumb when differentiating with respect to $x_1$** (treat every other variable as a plain number): 
+* **Standalone constants vanish to $0$:** $$\frac{\partial}{\partial x_1}(3x_1^2 + 4x_2^2) = 6x_1 + 0 = 6x_1$$ 
+* **Attached constants stay as multipliers:** $$\frac{\partial}{\partial x_1}(5x_2 \cdot x_1) = 5x_2 \cdot (1) = 5x_2$$ *(This is called the **partial derivative of $f$ with respect to $x_1$**. With $n$ variables, you simply freeze the other $n - 1$ variables as constants.)* 
+---
+### 4. Directional Derivatives & The Gradient ($\nabla$) 
+What if we want the steepness along a diagonal direction, such as $\underline{v} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}$, rather than purely along $x_1$ or $x_2$? Because the axis directions form a basis, moving along $\underline{v} = [3, 1]^T$ simply means taking $3$ steps in the $x_1$ direction and $1$ step in the $x_2$ direction, adding up the slope contributions from each: $$D_{\underline{v}} f = 3\frac{\partial f}{\partial x_1} + 1\frac{\partial f}{\partial x_2} = \begin{bmatrix} 3 & 1 \end{bmatrix} \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\[1em] \dfrac{\partial f}{\partial x_2} \end{bmatrix}$$                                           ![[partial_Deriviate_basis.png|partial derivative using the cross section like on a contour plot to climb across using a partial derivative|323]]
 
-The output is a vector. 2 inputs and 2 outputs. However, we can think of it as two separate functions $f_1$ and $f_2$. 
-$$f(x) = \begin{bmatrix} f_1(x) \\ f_2(x) \end{bmatrix}$$
-Then because $f_i(x)$ are scalar functions they have gradients. Which allows us to traverse as a vector of partial derivatives.
-$$\nabla f(x) = \begin{bmatrix} \nabla f_1(x) \\ \nabla f_2(x) \\ \vdots \end{bmatrix}$$
-Resultantly, its gradient is going to have two inputs and two outputs. Because the partial derivative in each of the two input directions. 
-
-To slow dow, we are working with a matrix
-$$f(x_1, x_2) = \begin{bmatrix} 3x_1^2 + 5x_1 x_2 \\ x_2^2 + 3x_1 \sin(x_2) \end{bmatrix}$$
-And here are the two partial derivatives where each row holds a vector of partial derivatives. The first element is the partial derivative with respect to $x_1$. The second is in the $x_2$ direction.
-$$\nabla f(x) = \begin{bmatrix} 6x_1 + 5x_2 & 5x_1 \\ 3\cos(x_2) & 2x_2 + 3x_1 \cos(x_2) \end{bmatrix}$$
-
-So if we have a vector valued function, the gradient is a matrix.
-
-More generally, for $n$ inputs and $m$ outputs, the Jacobian matrix has dimensions **(number of outputs) $\times$ (number of inputs)**—so rows correspond to output functions ($f_1, f_2$) and columns correspond to input directions ($x_1, x_2$).
-$$m_{columns}$$
-$$\nabla f(x) = \begin{bmatrix} \dfrac{\partial f_1}{\partial x_1} & \dfrac{\partial f_1}{\partial x_2}, \dots, \dfrac{\partial f_1}{\partial x_m} \\[1.2em] \dfrac{\partial f_2}{\partial x_1} & \dfrac{\partial f_2}{\partial x_2}, \dots, \dfrac{\partial f_2}{\partial x_m} \\[0.8em] \vdots & \vdots \\[0.8em] \dfrac{\partial f_n}{\partial x_1} & \dfrac{\partial f_n}{\partial x_2}, \dots, \dfrac{\partial f_n}{\partial x_m} \end{bmatrix} \quad \textbf{$n$ rows}$$
-As you go along the columns you're changing the variable with respect to you're doing the partial derivative of.
-
-As you're going along rows, you're going along the different outputs of the function.
-- There are multiple outputs of the function because it's vector values.
+* **The Gradient ($\nabla f$):** Stacking all partial derivatives into a single column vector gives the **gradient** (read "nabla $f$"), which maps $\nabla f : \mathbb{R}^2 \to \mathbb{R}^2$ and points in the direction of steepest ascent: 
+$$\nabla f(x_1, x_2) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1}(x_1, x_2) \\[1em] \dfrac{\partial f}{\partial x_2}(x_1, x_2) \end{bmatrix}$$
+* **Directional Derivative:** Taking the dot product of the gradient with a direction vector $\underline{v}$ gives the rate of change along $\underline{v}$ (note: divide $\underline{v}$ by $\|\underline{v}\|$ for the true unit-step slope):  $$\langle \nabla f, \underline{v} \rangle = \underline{v}^T \nabla f$$
+---
+### 5. Finding the Flat Bottom (First-Order Optimality Condition) 
+On a multivariable surface, being at a **flat bottom** means the slope must be zero in **every** possible direction $\underline{v}$: $$\langle \nabla f, \underline{v} \rangle = \begin{bmatrix} v_1 & v_2 \end{bmatrix} \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\[1em] \dfrac{\partial f}{\partial x_2} \end{bmatrix} = 0 \qquad \forall\, \underline{v}$$ The only way this dot product equals zero for *every* direction $\underline{v}$ is if **every single partial derivative is zero**—meaning the gradient itself is the zero vector: $$\nabla f(\underline{x}) = \underline{0}$$
+> **Summary Comparison (1D vs. Multivariable Necessary Condition):** > * **1D:** $f'(x) = 0$ > * **Multivariable:** $\nabla f(\underline{x}) = \underline{0}$ (all partial derivatives equal $0$ simultaneously)
 
 ---
-### Taylor Series: Calculus for Extrapolation
+### 6. Vector-Valued Functions & The Jacobian Matrix
+When a function has **multiple inputs** and **multiple outputs** ($\underline{f} : \mathbb{R}^n \to \mathbb{R}^m$), we can break it down into stacked scalar functions $f_1, f_2, \dots, f_m$:
 
-tunnel, car
-velocity: 40m/s (just before entry)
-x=0
-x=100
+$$\underline{f}(\underline{x}) = \begin{bmatrix} f_1(\underline{x}) \\ f_2(\underline{x}) \\ \vdots \\ f_m(\underline{x}) \end{bmatrix}$$
 
-estimate position after 1 second?
+Because each $f_i(\underline{x})$ is a scalar function, each one has its own gradient vector. Taking the gradient of each output function and stacking them as **rows** produces a matrix called the **Jacobian matrix** (written $J$ or $\nabla \underline{f}$):
 
-assumption of constant speed = 40m, but speed can change in tunnel
+$$J(\underline{x}) = \nabla \underline{f}(\underline{x}) = \begin{bmatrix} \nabla f_1(\underline{x})^T \\ \nabla f_2(\underline{x})^T \\ \vdots \\ \nabla f_m(\underline{x})^T \end{bmatrix}$$
 
-We can draw this scenario on a graph. 
-- y-axis is position (m) whereby tunnel entry is 0. 
-- a-axis is time (s) and entry is also denoted by 0
-- The velocity line is mapped as a constant straight line
-- Its slope is 40 (specifically as we enter the tunnel)
-- The tunnels position is blocked out as a rectangle.
-	- covers at least 0 to 100 position
-	- 0 to unknown time
+**Worked Example ($2$ inputs $\rightarrow$ $2$ outputs):**
+Consider the vector-valued function:
+
+$$\underline{f}(x_1, x_2) = \begin{bmatrix} f_1(x_1, x_2) \\ f_2(x_1, x_2) \end{bmatrix} = \begin{bmatrix} 3x_1^2 + 5x_1 x_2 \\ x_2^2 + 3x_1 \sin(x_2) \end{bmatrix}$$
+
+Differentiating each output row with respect to $x_1$ (column 1) and $x_2$ (column 2) gives a $2 \times 2$ Jacobian matrix:
+
+$$J(x_1, x_2) = \begin{bmatrix} \dfrac{\partial f_1}{\partial x_1} & \dfrac{\partial f_1}{\partial x_2} \\[1em] \dfrac{\partial f_2}{\partial x_1} & \dfrac{\partial f_2}{\partial x_2} \end{bmatrix} = \begin{bmatrix} 6x_1 + 5x_2 & 5x_1 \\ 3\sin(x_2) & 2x_2 + 3x_1 \cos(x_2) \end{bmatrix}$$
+
+**General Form ($n$ inputs $\rightarrow$ $m$ outputs):**
+More generally, for **$n$ inputs** ($x_1, \dots, x_n$) and **$m$ outputs** ($f_1, \dots, f_m$), the Jacobian has dimensions **$m \times n$** ($\text{outputs} \times \text{inputs}$):
+
+$$J(\underline{x}) = \begin{bmatrix} 
+\dfrac{\partial f_1}{\partial x_1} & \dfrac{\partial f_1}{\partial x_2} & \cdots & \dfrac{\partial f_1}{\partial x_n} \\[1.2em] 
+\dfrac{\partial f_2}{\partial x_1} & \dfrac{\partial f_2}{\partial x_2} & \cdots & \dfrac{\partial f_2}{\partial x_n} \\[0.8em] 
+\vdots & \vdots & \ddots & \vdots \\[0.8em] 
+\dfrac{\partial f_m}{\partial x_1} & \dfrac{\partial f_m}{\partial x_2} & \cdots & \dfrac{\partial f_m}{\partial x_n} 
+\end{bmatrix} \quad \begin{matrix} \leftarrow \text{row } 1 \text{ (output } f_1\text{)} \\ \leftarrow \text{row } 2 \text{ (output } f_2\text{)} \\ \vdots \\ \leftarrow \text{row } m \text{ (output } f_m\text{)} \end{matrix}$$
+
+* **Moving across columns ($\rightarrow$):** You change which **input variable** ($x_1, x_2, \dots, x_n$) you differentiate with respect to.
+* **Moving down rows ($\downarrow$):** You move through the different **output functions** ($f_1, f_2, \dots, f_m$).
+
+---
+## Taylor Series
+A **Taylor series** approximates an unknown or complicated function near a known point using a **polynomial** built from the function's value and its derivatives at that single point.
+
+> Even though Taylor Series is a general calculus concept rather than strictly a sub-branch of vector calculus, it is the **mathematical bridge** that connects everything we just learned (gradients and second derivatives) to how iterative optimisers actually step toward a minimum ($f(\underline{x} + \Delta\underline{x}) \approx f(\underline{x}) + \nabla f(\underline{x})^T \Delta\underline{x} + \frac{1}{2}\Delta\underline{x}^T H \Delta\underline{x}$).
+
+---
+### 1. The Tunnel Scenario (Setting Up the Problem) 
+Imagine a car entering a $100\text{ m}$ tunnel at time $t = 0$ and position $x(0) = 0$, travelling at $40\text{ m/s}$ just before entry. Once inside the tunnel, we lose sight of the car—its speed might change—and we want to **estimate its position after $1\text{ second}$** ($\Delta t = 1$). 
+* **Vertical axis ($y$):** Position $x(t)$ in metres (tunnel entry at $0$, exit at $100$). 
+* **Horizontal axis ($x$):** Time $t$ in seconds (entry at $t = 0$). 
+* **The Tunnel:** Represented as a blocked-out region spanning position $0$ to $100$ over an unknown time interval.
 
 ![[tunnel_example.png|343]]
 
-What we're really doing is we're doing a linear approximation of our position in the tunnel: $$x(\Delta t) \approx b\Delta t + c$$- $(\Delta t)$ is the change in time from zero
-- The straight line we made is because we made an assumption of constant velocity. 
-- If its a straight line then it has an equation:
-	- $b$ is the slope ($40$)
-	- $c$ is the offset ($0$)
-
-What we actually did here was workout the rate of change (derivative) at 0
-- Ideally we would want to know the derivative at $\Delta t$ inside of the tunnel: $b = x'(\Delta t)$
-- But we don't know that so we estimated the starting point derivative: $x'(0)$ (position=0)
-
-
-This is a first order Taylor expansion:$$x(\Delta t) \approx x(0) + x'(0)\Delta t$$We have a function that's unknown inside this region, and we've approximated it as a linear function. We've figured out the coefficients of the linear function which are 0 and 40 from known the function and its derivative at point ($0$).
-
-We made an linear approximation from a single piece of known information. 
-
-Now technically speaking, the line of the graph outside of the tunnel could be anything, it doesn't have to adhere to the $0$ and $40$ from inside of the tunnel, it could be wavy and go in a different direction. We only care about about creating something that can be used an an approximation of the tunnel so we can make predictions. 
-
-> A first order Taylor series is extrapolating the values of the function as a linear function based on its derivatives and its value.
-> 
->- You can do a second-order Taylor series which is a quadratics
->- A third-order Taylor series is a cubic
->
->Generally, a Taylor series is approximating functions as polynomials
-
 ---
-#### What about acceleration?
-Would this change the prediction? Yes, if you are accelerating into the tunnel faster, you are going to go through the tunnel faster.
+### 2. First-Order Taylor Expansion (Linear Approximation) 
+If we only know the car's position and velocity at entry ($t = 0$), our best guess is to assume **constant velocity** ($40\text{ m/s}$), projecting a straight tangent line into the tunnel: 
+$$x(\Delta t) \approx b\,\Delta t + c$$
+* **Offset ($c = x(0) = 0$):** Where the car starts at $\Delta t = 0$. 
+* **Slope ($b = x'(0) = 40$):** Ideally we would use the true velocity inside the tunnel, $x'(\Delta t)$, but since we don't know it, we extrapolate using the derivative at the entry point, $x'(0)$. 
 
-Recall that acceleration is the derivative of velocity and therefore is the double derivative of $x$ at zero, i.e. the second derivative. 
-
-Now we've got 3 bits of information:
-- $X$ of $0$ (position)
-- Derivative of $x$ of $0$
-- Double derivative of $x$ at $0$
-
-Lets try and estimate the position after one second with this new information. 
-
-With the acceleration factored in, we're going to have a quadratic function for the position of the tunnel: 
-$$x(\Delta t) \approx a(\Delta t)^2 + b\Delta t + c$$
-- $c$ is still 0, when $\Delta t$ is zero
-- $b$ is still 40, when $\Delta t$ is zero
-
-Another way of thinking about it is that we know the derivative of the true function at $0$ is $40$, we want to make the derivative of our approximation match that.
-
-If we differentiate our function 1 once we get: 
-$$2a \Delta t+ b$$
-And when you put $\Delta t = 0$ (start of the tunnel), you are left with just $b$. This is why we can match $b$ to $40$
-
-Now what we want to do is  match accelerations. If acceleration is two, this means we want our function (quadratic )to be such that when we differentiate twice we get two. If we do this we get:
-$$2a$$
-This means that $a$ is going to be half the acceleration
-- **Position ($x$):** Where you are ($c = x(0)$).
-- **First derivative ($x'$):** Rate of change of position = **velocity** ($b = x'(0)$).
-- **Second derivative ($x''$):** Rate of change of velocity = **acceleration**.
-$$x'' = 2a \implies \text{acceleration} = 2a$$
-Solving for $a$ by dividing both sides by $2$ gives:
-$$a = \frac{\text{acceleration}}{2}$$
-Giving us: 
+Substituting $c = x(0)$ and $b = x'(0)$ gives the **First-Order Taylor Expansion**: 
+$$x(\Delta t) \approx x(0) + x'(0)\Delta t$$
+* **Prediction at $\Delta t = 1\text{ s}$:** $x(1) \approx 0 + 40(1) = 40\text{ m}$. 
+* **Key insight:** Outside the tunnel, the true curve could be wavy and wild—we don't care. We are only building a local straight-line model from a single known point $(0, x(0))$ and its slope $x'(0)$ to make predictions inside the unknown region.
+---
+### 3. Second-Order Taylor Expansion (Adding Acceleration) 
+What if the car is **accelerating** as it enters the tunnel (say, at $2\text{ m/s}^2$)? A straight line will underestimate its distance. Acceleration is the derivative of velocity, meaning it is the **second derivative** of position: $x''(0)$. With **3 pieces of information** at $t = 0$—position $x(0)$, velocity $x'(0)$, and acceleration $x''(0)$—we can fit a **quadratic curve** instead of a straight line: $$x(\Delta t) \approx a(\Delta t)^2 + b\,\Delta t + c$$ To find the coefficients $a$, $b$, and $c$, we force our quadratic approximation's value and derivatives at $\Delta t = 0$ to match the car's true values at entry: 
+1. **Match Position ($\Delta t = 0$):** $$x(0) = c \implies c = x(0)$$
+2. **Match Velocity (1st derivative at $\Delta t = 0$):** $$\frac{\mathrm{d}}{\mathrm{d}(\Delta t)}\big[a(\Delta t)^2 + b\,\Delta t + c\big] = 2a\,\Delta t + b \;\xrightarrow{\Delta t = 0}\; b = x'(0)$$
+3. **Match Acceleration (2nd derivative at $\Delta t = 0$):** $$\frac{\mathrm{d}^2}{\mathrm{d}(\Delta t)^2}\big[a(\Delta t)^2 + b\,\Delta t + c\big] = 2a \implies 2a = x''(0) \implies a = \frac{x''(0)}{2}$$
+Plugging $a$, $b$, and $c$ back in gives the **Second-Order Taylor Expansion**: 
 $$x(\Delta t) \approx x(0) + x'(0)\Delta t + \frac{1}{2}x''(0)(\Delta t)^2$$
-half acc times delta t squared + velocity * delta t + position * 0
-
+> **Reversing the order of the terms** from constant $\rightarrow$ linear $\rightarrow$ quadratic ($x(0) + x'(0)\Delta t + \frac{1}{2}x''(0)(\Delta t)^2$) so you can read it chronologically: _where you started_ $\rightarrow$ _plus velocity effect_ $\rightarrow$ _plus acceleration effect_.
+$$x(\Delta t) \approx \underbrace{\frac{x''(0)}{2}}_{a}(\Delta t)^2 + \underbrace{x'(0)}_{b}\Delta t + \underbrace{x(0)}_{c}$$
+> **English Interpretation:** 
+> Your estimated position after $\Delta t$ seconds equals:  $$\text{(starting position)} \;+\; \text{(initial velocity} \times \Delta t\text{)} \;+\; \tfrac{1}{2}\text{(initial acceleration} \times \Delta t^2\text{)}$$ (With $x''(0) = 2\text{ m/s}^2$ and $\Delta t = 1\text{ s}$, the car reaches $0 + 40(1) + \frac{1}{2}(2)(1)^2 = 41\text{ m}$.)
 ---
-**English Interpretation:**
-- What we've done is we've said our approximate expression for the position at time delta t is the position at time zero, x of zero
-- plus the derivative at zero times the amount of time elapsed, e.g, 40m/s times the time elapsed.
-- plus half the acceleration times time elapsed squared. 
----
-**1st order Taylor expansion** 
-Linear approximation of position in tunnel (velocity) 
-$$x(\Delta t) \approx b\Delta t + c$$
---- 
-**2nd order Taylor expansion** Quadratic approximation of position in tunnel (+ accel) 
-$$x(\Delta t) \approx a(\Delta t)^2 + b\Delta t + c$$
---- 
-Taylor expansions are relevant when we're doing gradient descent, and they're just something good to know about their way.
+##### 4. Summary & General Formula 
+Higher-order derivatives continue adding higher-degree polynomial terms (3rd order = cubic, 4th order = quartic, etc.), with a $\frac{1}{k!}$ factor coming from repeated differentiation of $(\Delta t)^k$: 
 
-What have we done? We've extrapolated a function because we don't know what the function is inside the tunnel and we've extrapolated it using information on its derivatives, its first and second and third derivatives, etc.
+| Approximation Order     | Polynomial Degree | Formula (around $t = 0$)                                                   | Information Used                   |
+| :---------------------- | :---------------- | :------------------------------------------------------------------------- | :--------------------------------- |
+| **1st-Order Taylor**    | Linear            | $x(\Delta t) \approx x(0) + x'(0)\Delta t$                                 | Position + Velocity                |
+| **2nd-Order Taylor**    | Quadratic         | $x(\Delta t) \approx x(0) + x'(0)\Delta t + \frac{1}{2}x''(0)(\Delta t)^2$ | Position + Velocity + Acceleration |
+| **$n$-th Order Taylor** | Degree $n$        | $x(\Delta t) \approx \sum_{k=0}^{n} \frac{x^{(k)}(0)}{k!}(\Delta t)^k$     | All derivatives up to order $n$    |
 
-**General formula.** A Taylor series is a way of asking how are the function changed if I change the independent variable $t$?
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+> **Why This Matters for Optimisation:** > 
+> A Taylor series answers the core question of local search: *"How does my objective function $f$ change if I take a small step $\Delta \underline{x}$?"*
+> - **Gradient Descent** uses a **1st-order** Taylor approximation (pretending the surface is locally flat/tilted like a plane). 
+> - **Newton's Method** uses a **2nd-order** Taylor approximation (fitting a local quadratic bowl using curvature/second derivatives).
 
 ---
 # Lab
