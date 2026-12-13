@@ -4,21 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "16ca8a4669290471",
+        "id": "6113f2177d9a6e75",
         "type": "tabs",
         "children": [
           {
-            "id": "6abc087f989ecd0f",
+            "id": "a3c9abff89ca72b0",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Week/Week_7/Space.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "Space"
+              "title": "New tab"
             }
           }
         ]
@@ -189,11 +185,11 @@
       "bases:Create new base": false
     }
   },
-  "active": "6abc087f989ecd0f",
+  "active": "a3c9abff89ca72b0",
   "lastOpenFiles": [
+    "Week/Week_7/Space.md",
     "Week/Week_6/Files/Exam/ADS_2026_solutions2.pdf",
     "Week/Week_7/Files/Exam/ADS_2026_2 (1).pdf",
-    "Week/Week_7/Space.md",
     "Week/Week_7/Files/Exam/ads1-1920.pdf",
     "Week/Week_7/Files/Exam/ADS_Jan2020_solutions.pdf",
     "Week/Week_7/Files/Lab/Week 8 Lab/__pycache__/defs.cpython-313.pyc",

@@ -22,11 +22,11 @@
 - [x] [Eigenvectors and eigenvalues](https://www.3blue1brown.com/?topic=linear-algebra&lesson=eigenvalues)
 - [ ] [A quick trick for computing eigenvalues](https://www.3blue1brown.com/?topic=linear-algebra&lesson=quick-eigen)
 - [ ] [Abstract Vector Spaces](https://www.3blue1brown.com/lessons/abstract-vector-spaces)
-Notes on selected videos in the [Linear Algebra](../../Linear_Algebra.md) page.
+Notes on selected videos in the [Linear Algebra](Linear_Algebra.md) page.
 
 ---
 # Lecture
-The notes for this lecture are continued in the [Linear Algebra](../../Linear_Algebra.md) page under Part 3: Transformations
+The notes for this lecture are continued in the [Linear Algebra](Linear_Algebra.md) page under Part 3: Transformations
 
 ---
 # Lab

@@ -20,7 +20,7 @@ This week contains non-assessed exposure to programming.
 - Understand the difference between parallel and serial code.
 - Understand the difference between a _row-major_ and _column-major_ language, and why it's important.
 
-The lecture for this week started by continuing the Linear Algebra content from last week. This is not actually the topic for Weeks 1 or 2, it officially starts in Week 3 but there is a lot of content to we are starting it early and spreading it out. The notes for this are contained in the [Linear Algebra](../../Linear_Algebra.md) file 
+The lecture for this week started by continuing the Linear Algebra content from last week. This is not actually the topic for Weeks 1 or 2, it officially starts in Week 3 but there is a lot of content to we are starting it early and spreading it out. The notes for this are contained in the [Linear Algebra](Linear_Algebra.md) file 
 
 The second half of the lecture moved into the actual content for this week which is programming specific. This is not explicitly assessed but is important for learning to code. 
 

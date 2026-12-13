@@ -23,7 +23,7 @@
 ---
 # Lecture 
 ---
-The notes for this lecture are continued in the [Linear Algebra](../../Linear_Algebra.md) page under Part 2
+The notes for this lecture are continued in the [Linear Algebra](Linear_Algebra.md) page under Part 2
 # Lab
 ---
 - Matrices

@@ -4,12 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "f53ee6a8db051716",
+        "id": "e2ec3faefb3a356b",
         "type": "tabs",
-        "dimension": 84.61538461538461,
         "children": [
           {
-            "id": "76535c2293b670e4",
+            "id": "f9f4ef901401f653",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -23,38 +22,6 @@
             }
           }
         ]
-      },
-      {
-        "id": "2c9d5093c7287394",
-        "type": "tabs",
-        "dimension": 15.384615384615385,
-        "children": [
-          {
-            "id": "4f20cc7da91baa6c",
-            "type": "leaf",
-            "state": {
-              "type": "pdf",
-              "state": {
-                "file": "Weeks/Week_7/Files/Intro to optimisation.pdf"
-              },
-              "icon": "lucide-file-text",
-              "title": "Intro to optimisation"
-            }
-          },
-          {
-            "id": "bbc4a75e0a857998",
-            "type": "leaf",
-            "state": {
-              "type": "pdf",
-              "state": {
-                "file": "Weeks/Week_7/Files/Vector_calculus_week7.pdf"
-              },
-              "icon": "lucide-file-text",
-              "title": "Vector_calculus_week7"
-            }
-          }
-        ],
-        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -222,19 +189,25 @@
       "bases:Create new base": false
     }
   },
-  "active": "76535c2293b670e4",
+  "active": "f9f4ef901401f653",
   "lastOpenFiles": [
-    "partial derivative using the cross section like on a contour plot to climb across using a partial derivative.md",
-    "Weeks/Week_7/Optimisation_1.md",
-    "cross section where we keep x_2 fixed and vary x_1 to change theouptut f(x_1n).md",
-    "contour plot with a cross function line at x_2 = n.md",
-    "Weeks/Week_7/Files/Vector_calculus_week7.pdf",
     "Weeks/Week_8/Optimisation_2.md",
-    "Weeks/Week_7/Files/Intro to optimisation.pdf",
+    "Homepage.md",
+    "TODO.md.md",
+    "General_Maths",
+    "General_Maths/Mathematics.md",
+    "Abstract.md",
+    "Linear_Algebra",
+    "Weeks/Week_6/Files/Calculus_cheatsheet.pdf",
     "Weeks/Week_6/Calculus.md",
-    "Weeks/Week_6/Files/labs/Week_6_all backup 1.jl",
-    "TODO.md",
     "Weeks/Week_7/Files/Calculus2_cheatsheet.pdf",
+    "Weeks/Week_7/Optimisation_1.md",
+    "Weeks/Week_7/Files/Screenshots/partial derivative using the cross section like on a contour plot to climb across using a partial derivative.md",
+    "Weeks/Week_7/Files/Screenshots/cross section where we keep x_2 fixed and vary x_1 to change theouptut f(x_1n).md",
+    "Weeks/Week_7/Files/Screenshots/contour plot with a cross function line at x_2 = n.md",
+    "Weeks/Week_7/Files/Vector_calculus_week7.pdf",
+    "Weeks/Week_7/Files/Intro to optimisation.pdf",
+    "Weeks/Week_6/Files/labs/Week_6_all backup 1.jl",
     "Weeks/Week_7/Files/Screenshots/tunnel_example.png",
     "Weeks/Week_7/Files/Screenshots/partial_Deriviate_basis.png",
     "Weeks/Week_7/Files/Screenshots/cross_section_2_fixed.png",
@@ -243,25 +216,19 @@
     "Weeks/Week_7/Files/Screenshots/3d_2_vars.png",
     "Weeks/Week_7/Files/Screenshots/Pasted image 20261127161756.png",
     "Weeks/Week_7/Files/Screenshots/Pasted image 20261127183706.png",
-    "Weeks/Week_6/Files/Calculus_cheatsheet.pdf",
     "Weeks/Week_8/Files/Vector calculus week 8.pdf",
     "Weeks/Week_8/Files/Screenshots",
     "Weeks/Week_8/Files/Lab",
-    "Weeks/Week_8/Files",
-    "Weeks/Week_8",
     "Weeks/Week_5/Linear_Algebra_3.md",
     "Weeks/Week_6/Files/cascading_number_line.png",
     "Weeks/Week_6/Files/product_rule_geometric.png",
     "Weeks/Week_1/Linear_Algebra_1.md",
     "Weeks/Week_2/Programming.md",
     "Weeks/Week_3/Linear_Algebra_2.md",
-    "Linear_Algebra.md",
-    "Abstract.md",
-    "Mathematics.md",
+    "Linear_Algebra/Linear_Algebra.md",
     "().md",
     "Weeks/Week_4/Probability.md",
     "Julia/Julia.md",
-    "Homepage.md",
     "Weeks/Week_1/Content.md",
     "README.md",
     "Week.md"

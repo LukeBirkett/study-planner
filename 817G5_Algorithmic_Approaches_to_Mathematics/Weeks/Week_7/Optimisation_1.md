@@ -30,7 +30,36 @@ There is a lot of mathematical theory on optimisation. This covers when an optim
 - Vector Calculus: How to train, gradient descent. 
 ---
 #### Content
-1. [[]]
+1. [[#Optimisation Theory Extremising quantities subject to Constraints]]
+	- [[#Optimisation Objective/Loss Function]]
+	- [[#Vector Input (Unbounded Problem)]]
+	- [[#Optimisation Constraints]]
+		- [[#Inequality Constraints]]
+		- [[#Equality Constraints]]
+	- [[#Standard Form]]
+	- [[#General Form of Optimisation]]
+		- [[#General Form of a Linear Optimisation Problem (Linear Program)]]
+	- [[#Feasible Set & Infeasibility]]
+	- [[#Quadratic Programs (QP)]]
+		- [[#1. The Building Block Quadratic Form ($ underline{x} T Q underline{x}$)]]
+		- [[#2. Worked Example Least-Squares Polynomial Fitting]]
+	- [[#The Optimisation Landscape ("Zoology")]]
+	- [[#Solving Unconstrained Optimisation (1D Intuition)]]
+		- [[#1. First-Order Necessary Condition ($f'(x) = 0$)]]
+		- [[#2. Stepping Downhill (Linear Approximation)]]
+		- [[#3. The Second Derivative Test (Curvature)]]
+2. [[#Vector Calculus]]
+	- [[#1. Multiple Optimisation Variables & Function Types]]
+	- [[#2. Contour Plots & Cross Sections]]
+	- [[#3. Partial Derivatives ($ partial$)]]
+	- [[#4. Directional Derivatives & The Gradient ($ nabla$)]]
+	- [[#5. Finding the Flat Bottom (First-Order Optimality Condition)]]
+	- [[#6. Vector-Valued Functions & The Jacobian Matrix]]
+3. [[#Taylor Series]]
+	- [[#1. The Tunnel Scenario (Setting Up the Problem)]]
+	- [[#2. First-Order Taylor Expansion (Linear Approximation)]]
+	- [[#3. Second-Order Taylor Expansion (Adding Acceleration)]]
+	- [[#4. Summary & General Formula]]
 
 
 
@@ -57,14 +86,14 @@ $$\underline{x}^* = \arg\min_{\underline{x} \in \mathbb{R}^3} f(\underline{x}) \
 Because we haven't specified any constraints, $\underline{x}$ can take arbitrarily large negative values (heading toward $[-\infty, -\infty, -\infty]$), pushing $f(\underline{x}) \to -\infty$. This makes it an **unbounded problem**—there is no true minimum because we can always go lower and lower.
 
 ---
-## Optimisation Constraints
+### Optimisation Constraints
 Optimisations is fundamentally a constrained problem. If we have an unconstrained problem, we need to constrain it in some way to make it possible. 
 
 There are two types of constraints:
 - Inequality Constraints ($\tilde{g}(\underline{x}) \ge 2000$) 
 - Equality Constraints ($h(\underline{x}) = 0$, e.g., $x_1 - 1 = 0$)
 ---
-### Inequality Constraints
+#### Inequality Constraints
 Suppose we add a requirement of **at least 2000 calories per day** to our shopping problem: 
 * **Objective:** $f(\underline{x}) = \underline{c}^T \underline{x}$, where $\underline{c}^T = [3.99,\; 1.49,\; 4.99]$ 
 * **Decision variables:** $\underline{x} = [x_1,\; x_2,\; x_3]^T = [\text{🍔},\; \text{🥑},\; \text{🧀}]^T$ (solve for) 
@@ -72,11 +101,11 @@ Suppose we add a requirement of **at least 2000 calories per day** to our shoppi
 * **Constraint ($\text{kcal} \ge 2000$):** $$\tilde{g}_1(\underline{x}) = [450,\; 300,\; 700] \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \ge 2000$$
 > **Notation convention:** By convention, $f$ denotes the objective function, $g$ (or $\tilde{g}$ before rearrangement) denotes inequality constraints, and $h$ denotes equality constraints.
 ---
-### Equality Constraints
+#### Equality Constraints
 Equality constraints force a combination of variables to hit an exact target value, written in the form $h(\underline{x}) = 0$. For example, if we must buy **exactly 1 burger** ($x_1 = 1$), we write: 
 $$h_1(\underline{x}) = [1,\; 0,\; 0] \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} - 1 = 0$$
 ---
-## Standard Form 
+### Standard Form 
 When expressing an optimisation problem in a form that computer solvers (in Python or Julia) expect, **all inequality constraints are typically written as less than or equal to zero** ($g(\underline{x}) \le 0$). To convert our calorie constraint ($\tilde{g}_1(\underline{x}) \ge 2000$) into standard form, we subtract $\tilde{g}_1(\underline{x})$ from $2000$: $$g_1(\underline{x}) = 2000 - \tilde{g}_1(\underline{x}) = 2000 - [450,\; 300,\; 700] \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \le 0$$ This works because if $\tilde{g}_1(\underline{x})$ must be at least $2000$, subtracting it from $2000$ guarantees the result is less than or equal to $0$.
 
 ---
@@ -84,12 +113,12 @@ When expressing an optimisation problem in a form that computer solvers (in Pyth
 Using this standard-form convention, almost any optimisation problem—linear or nonlinear—can be framed as: $$\begin{aligned} \min_{\underline{x} \in \mathbb{R}^n} \quad & f(\underline{x}) \\ \text{subject to} \quad & g(\underline{x}) \le 0 \quad \text{(inequality constraints)} \\ & h(\underline{x}) = 0 \quad \text{(equality constraints)} \end{aligned}$$ where $g$ and $h$ are vector-valued functions (evaluated element-wise).
 
 ---
-### General Form of a Linear Optimisation Problem (Linear Program) 
+#### General Form of a Linear Optimisation Problem (Linear Program) 
 When the objective $f$ and all constraints are linear (or affine), the problem is called a **Linear Program (LP)**. Here, $f(\underline{x})$ is the dot product of fixed cost weights $\underline{c}$ and decision variables $\underline{x}$: $$\begin{aligned} \min_{\underline{x} \in \mathbb{R}^n} \quad & f(\underline{x}) = \underline{c}^T \underline{x} \\ \text{subject to} \quad & A\underline{x} \le \underline{b} \end{aligned}$$**No separate equality category is needed:** Any single equality constraint can be rewritten as two opposing inequality constraints and absorbed directly into $A\underline{x} \le \underline{b}$ (which can also be written in standard inequality form as $g(\underline{x}) = A\underline{x} - \underline{b} \le 0$): $$h(\underline{x}) = 0 \iff \begin{cases} h(\underline{x}) \le 0 \\ -h(\underline{x}) \le 0 \end{cases}$$Packing all of our shopping constraints—calories, protein, buying **exactly 1 burger** ($x_1 \le 1$ and $x_1 \ge 1$), and non-negative item counts ($x_i \ge 0$)—into a single $A\underline{x} \le \underline{b}$ matrix system gives: $$\underline{c}^T = [3.99,\; 1.49,\; 4.99]$$$$A\underline{x} = \begin{bmatrix} -450 & -300 & -700 \\ -9 & 0 & -4 \\ 1 & 0 & 0 \\ -1 & 0 & 0 \\ -1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \le \begin{bmatrix} -2000 \\ -100 \\ 1 \\ -1 \\ 0 \\ 0 \\ 0 \end{bmatrix} \quad \begin{pmatrix} \text{-calories} \le -2000 \;\; (\text{at least 2000 kcal}) \\ \text{-protein} \le -100 \;\; (\text{at least 100g protein}) \\ x_1 \le 1 \;\; (\text{at most one burger}) \\ -x_1 \le -1 \;\; (\text{at least one burger}) \\ -x_1 \le 0 \;\; (\text{non-negativity: } x_1 \ge 0) \\ -x_2 \le 0 \;\; (\text{non-negativity: } x_2 \ge 0) \\ -x_3 \le 0 \;\; (\text{non-negativity: } x_3 \ge 0) \end{pmatrix}$$ The size of this matrix demonstrates a key practical reality of optimisation: much of the work lies in massaging real-world rules into the exact standard matrix form a solver expects.
 
 > We make the parameters negative because the solver only accepts `≤` (less-than-or-equal-to) signs, where as, most real-world problems are **`≥` (greater-than-or-equal-to)**. Note that the 3$^{rd}$ rule remains positive, thats because "at least one burger" is already a $A\underline{x} \le \underline{b}$ constraint. 
 ---
-## Feasible Set & Infeasibility
+### Feasible Set & Infeasibility
 _Once we add constraints, what valid options are actually left—and what happens when the constraints contradict each other?_
 
 The **feasible set** is the set of all input options $\underline{x}$ that satisfy every constraint simultaneously.
@@ -111,11 +140,11 @@ Therefore, the feasible set contains **only 1 option**: $\underline{x} = \begin{
 If we over-constrain a problem so that no vector can satisfy all constraints at once—for example, requiring both $x < 2$ and $x > 3$—the feasible set is empty ($\emptyset$). In this case, no solution exists and the problem is **infeasible**.
 
 ---
-## Quadratic Programs (QP) 
+### Quadratic Programs (QP) 
 A **Quadratic Program (QP)** minimises a cost function made of a **quadratic form** ($\underline{x}^T Q \underline{x}$) plus an optional **linear term** ($\underline{c}^T \underline{x}$), subject to **linear constraints**: $$\begin{aligned} \min_{\underline{x} \in \mathbb{R}^n} \quad & f(\underline{x}) = \underline{x}^T Q \underline{x} + \underline{c}^T \underline{x} \\ \text{subject to} \quad & A\underline{x} \le \underline{b} \end{aligned}$$**Quadratic objective + linear constraints:** Keeping the constraints linear preserves **convexity** (when $Q$ is positive semi-definite), which makes solving fast and reliable. 
 
 ---
-### 1. The Building Block: Quadratic Form ($\underline{x}^T Q \underline{x}$) 
+#### 1. The Building Block: Quadratic Form ($\underline{x}^T Q \underline{x}$) 
 A **quadratic form** takes a square matrix $Q$ and a vector $\underline{x}$ and collapses them into a single **scalar** expression: $$\underbrace{\begin{bmatrix} x_1 & x_2 \end{bmatrix}}_{1 \times 2} \underbrace{\begin{bmatrix} 1 & 3 \\ 2 & 5 \end{bmatrix}}_{2 \times 2} \underbrace{\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}}_{2 \times 1} \;\longrightarrow\; (1 \times 1 \text{ scalar})$$ In summation notation, it pairs every $x_i$ with every $x_j$, multiplies by $Q_{ij}$, and sums them all up: 
 $$\underline{x}^T Q \underline{x} = \sum_{i=1}^{n} \sum_{j=1}^{n} Q_{ij} x_i x_j$$
 
@@ -126,7 +155,7 @@ $$\underline{x}^T Q \underline{x} = \sum_{i=1}^{n} \sum_{j=1}^{n} Q_{ij} x_i x_j
 | **Stage 3:** Expand & Combine Like Terms                                               | Grouping the off-diagonal cross-terms ($3x_1x_2 + 2x_2x_1 = 5x_1x_2$) gives a pure **degree-2 multivariable polynomial**. | $= x_1^2 + 5x_1x_2 + 5x_2^2$                                                                                                                      |
 
 ---
-### 2. Worked Example: Least-Squares Polynomial Fitting 
+#### 2. Worked Example: Least-Squares Polynomial Fitting 
 A classic example of an unconstrained QP is fitting a polynomial curve to data points $(x_i, y_i)$. 
 
 **Step 1 — Write predictions as matrix multiplication:** 
@@ -143,7 +172,7 @@ This leaves an **unconstrained Quadratic Program**: $$\min_{\underline{w}} \quad
 > **Key Takeaway:** A huge part of being effective at optimisation is using linear algebra manipulations like this to massage a messy real-world objective into a standard LP or QP template that a solver can handle out of the box.
 
 --- 
-#### The Optimisation Landscape ("Zoology")
+### The Optimisation Landscape ("Zoology")
 Before jumping into how solvers actually find answers, it helps to see how problem types fit together:
 $$\text{Linear Programs (LP)} \;\subset\; \text{Quadratic Programs (QP)} \;\subset\; \text{Convex Problems} \;\subset\; \text{General Non-Convex (e.g., Neural Networks)}$$
 * **Why not jump straight to Neural Network optimisers?** Whenever a problem can be framed as a **convex problem** (like an LP or QP), convex solvers are vastly superior: they are **faster**, mathematically guarantee finding the **true global optimum** (rather than getting stuck in local minima), and are **easy to specify** in solver packages (such as `CVXPY` in Python or `JuMP` in Julia).
@@ -151,21 +180,21 @@ $$\text{Linear Programs (LP)} \;\subset\; \text{Quadratic Programs (QP)} \;\subs
 * **The Solver Roadmap:** Constrained problems are harder to solve directly, so we start by learning **unconstrained optimisation** (ignoring $g$ and $h$). Later, we will use a clever trick called the **Lagrangian** to convert constrained problems into unconstrained ones.
 
 ---
-#### Solving Unconstrained Optimisation (1D Intuition)
+### Solving Unconstrained Optimisation (1D Intuition)
 Consider a simple unconstrained function like $f(x) = x^2$. How does an algorithm find the minimum without seeing the whole graph at once?
-##### 1. First-Order Necessary Condition ($f'(x) = 0$)
+#### 1. First-Order Necessary Condition ($f'(x) = 0$)
 At a smooth minimum, the tangent line is completely flat—the rate of change is zero:
 $$f'(x) = 0$$
 * **Is $f'(x) = 0$ a *necessary* condition?** **Yes** (for smooth unconstrained functions, you cannot be at the bottom of a valley if the ground is still sloping).
 * **Is $f'(x) = 0$ a *sufficient* condition?** **No.** A flat slope only tells you that you are at a **stationary point**—you could be at a minimum, the peak of a hill (like the top of a sine wave), or a flat terrace in the middle of a slope.
-##### 2. Stepping Downhill (Linear Approximation)
+#### 2. Stepping Downhill (Linear Approximation)
 By the definition of a derivative, if we take a small step $\Delta x$, the change in our function is approximately the slope times the step:
 $$f(x + \Delta x) \approx f(x) + f'(x)\Delta x$$
 To make $f(x + \Delta x)$ smaller than $f(x)$, we always step in the **opposite direction of the slope**:
 * If $f'(x) > 0$ (sloping up to the right), choose $\Delta x < 0$ (step left).
 * If $f'(x) < 0$ (sloping down to the right), choose $\Delta x > 0$ (step right).
 * Repeat until $f'(x) \approx 0$.
-##### 3. The Second Derivative Test (Curvature)
+#### 3. The Second Derivative Test (Curvature)
 Because stopping at $f'(x) = 0$ could land us on a peak instead of a valley, we check the **second derivative** $f''(x)$—the rate of change of the slope, which measures **curvature**:
 
 | Curvature at $f'(x) = 0$ | Geometric Shape | Classification |
@@ -175,12 +204,15 @@ Because stopping at $f'(x) = 0$ could land us on a peak instead of a valley, we 
 | **$f''(x) = 0$** (zero) | Flat terrace / inflection (e.g., $x^3$ at $0$) | **Inconclusive / Inflection Point** (neither min nor max) |
 
 > **Local vs. Global Minima:** Even when $f'(x) = 0$ and $f''(x) > 0$, calculus only guarantees a **local minimum** (the lowest point in your immediate neighborhood). In non-convex functions, there may be a much deeper valley elsewhere—the **global minimum**. (In convex problems, any local minimum is automatically the global minimum.)
+
+
+
+
 ---
 ## Vector Calculus
 So far, we have worked with single-variable calculus—functions mapping one input ($x$) to one output ($y$). **Vector calculus** blends linear algebra with calculus to handle functions with **multiple inputs** and potentially **multiple outputs** (starting here with a single scalar output).
 
 ---
-
 ### 1. Multiple Optimisation Variables & Function Types 
 When optimising over multiple decision variables, our input becomes a vector: $$f(\underline{x}) = x_1^2 + 3x_2^2, \qquad \underline{x} = \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
 Visualising two inputs ($x_1, x_2$) against one output ($f(\underline{x})$) requires a **3D surface**, or a **2D contour plot** that represents output height using colour bands and level curves: 
@@ -252,6 +284,10 @@ $$J(\underline{x}) = \begin{bmatrix}
 * **Moving across columns ($\rightarrow$):** You change which **input variable** ($x_1, x_2, \dots, x_n$) you differentiate with respect to.
 * **Moving down rows ($\downarrow$):** You move through the different **output functions** ($f_1, f_2, \dots, f_m$).
 
+
+
+
+
 ---
 ## Taylor Series
 A **Taylor series** approximates an unknown or complicated function near a known point using a **polynomial** built from the function's value and its derivatives at that single point.
@@ -291,7 +327,7 @@ $$x(\Delta t) \approx \underbrace{\frac{x''(0)}{2}}_{a}(\Delta t)^2 + \underbrac
 > **English Interpretation:** 
 > Your estimated position after $\Delta t$ seconds equals:  $$\text{(starting position)} \;+\; \text{(initial velocity} \times \Delta t\text{)} \;+\; \tfrac{1}{2}\text{(initial acceleration} \times \Delta t^2\text{)}$$ (With $x''(0) = 2\text{ m/s}^2$ and $\Delta t = 1\text{ s}$, the car reaches $0 + 40(1) + \frac{1}{2}(2)(1)^2 = 41\text{ m}$.)
 ---
-##### 4. Summary & General Formula 
+### 4. Summary & General Formula 
 Higher-order derivatives continue adding higher-degree polynomial terms (3rd order = cubic, 4th order = quartic, etc.), with a $\frac{1}{k!}$ factor coming from repeated differentiation of $(\Delta t)^k$: 
 
 | Approximation Order     | Polynomial Degree | Formula (around $t = 0$)                                                   | Information Used                   |
@@ -305,6 +341,10 @@ Higher-order derivatives continue adding higher-degree polynomial terms (3rd ord
 > - **Gradient Descent** uses a **1st-order** Taylor approximation (pretending the surface is locally flat/tilted like a plane). 
 > - **Newton's Method** uses a **2nd-order** Taylor approximation (fitting a local quadratic bowl using curvature/second derivatives).
 
+
+
+
+
 ---
 # Lab
 1. [[#Week 6 Extension on Vector/Multivariate Calc]]
@@ -312,7 +352,9 @@ Higher-order derivatives continue adding higher-degree polynomial terms (3rd ord
 	- [[#Automatic Diff in 10 mins with Julia (Babylonian)]]
 		- [[#Notes and Clarification]]
 3. [[#Week 7 Content]]
-## Week 6 Extension on Vector/Multivariate Calc
+
+
+## Week 6 Extension Vector Calc
 1. [[#Pre-Study Implicit Differentiation, 3B1B]]
 2. [[#Optional Extension Multivariate Finite Differences]]
 	- [[#Jacobian Refresher]]
@@ -324,6 +366,8 @@ Higher-order derivatives continue adding higher-degree polynomial terms (3rd ord
 	- [[#Julia Question Applying "Reverse Engineering" Linear Approximation ($J(x) ,w approx b$)]]
 		- [[#Diagnosing the Jacobian Matrix]]
 	- [[#What is a Jacobian Matrix?]]
+
+
 ### Pre-Study: Implicit Differentiation, 3B1B
 With **single-variable input/output functions** like $y = f(x)$, the independent variable ($x$) produces $y$. With derivatives, we are looking at how changes to $x$ impact $y$. 
 
@@ -606,8 +650,8 @@ To test 100 different small nudges $v$ around $x$, you don't have to re-run `mf(
 ---
 1. [[#Automatic Diff in 10 mins with Julia (Babylonian)]]
 	- [[#Notes and Clarification]]
-2. 
----
+
+
 ### Automatic Diff in 10 mins with Julia (Babylonian)
 > [Video](https://www.youtube.com/watch?v=vAp6nUMrKYg) + [Companion Notebook](https://github.com/mitmath/18337/blob/master/lecture1/AutoDiff.ipynb)
 
@@ -752,4 +796,4 @@ After these, the notebooks set are for for the rest of the course (weeks 7, 8, 9
 
 ---
 # Cheatsheet
-### 1.1 Quadratic Form
+
