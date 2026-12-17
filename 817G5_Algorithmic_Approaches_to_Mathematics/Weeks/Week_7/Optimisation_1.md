@@ -20,7 +20,7 @@ There is a lot of mathematical theory on optimisation. This covers when an optim
 [3B1B Calculus Series](https://www.3blue1brown.com/?topic=calculus) (6,7,8,14)
 - [ ] [What's so special about Euler's number e?](https://www.3blue1brown.com/?topic=calculus&lesson=eulers-number)
 - [x] [Implicit differentiation, what's going on here?](https://www.3blue1brown.com/?topic=calculus&lesson=implicit-differentiation)
-- [ ] [Limits and the definition of derivatives](https://www.3blue1brown.com/?topic=calculus&lesson=limits)
+- [x] [Limits and the definition of derivatives](https://www.3blue1brown.com/?topic=calculus&lesson=limits)
 - [x] [Taylor series](https://www.3blue1brown.com/?topic=calculus&lesson=taylor-series)
 
 ---
@@ -55,6 +55,9 @@ There is a lot of mathematical theory on optimisation. This covers when an optim
 	- [[#4. Directional Derivatives & The Gradient ($ nabla$)]]
 	- [[#5. Finding the Flat Bottom (First-Order Optimality Condition)]]
 	- [[#6. Vector-Valued Functions & The Jacobian Matrix]]
+	- [[#7. Second Derivatives in Multiple Dimensions The Hessian & Eigenvalues]]
+		- [[#Worked Example Hessian & Second Derivative Test]]
+		- [[#Worked Example 2 Saddle Points & Non-Constant Hessians]]
 3. [[#Taylor Series]]
 	- [[#1. The Tunnel Scenario (Setting Up the Problem)]]
 	- [[#2. First-Order Taylor Expansion (Linear Approximation)]]
@@ -205,8 +208,15 @@ Because stopping at $f'(x) = 0$ could land us on a peak instead of a valley, we 
 
 > **Local vs. Global Minima:** Even when $f'(x) = 0$ and $f''(x) > 0$, calculus only guarantees a **local minimum** (the lowest point in your immediate neighborhood). In non-convex functions, there may be a much deeper valley elsewhere—the **global minimum**. (In convex problems, any local minimum is automatically the global minimum.)
 
+To clarify, to find the minima we have a second check that the second derivative is ($f''(x) > 0$), this ensures that any movements ($f(x + \Delta x)$) are sloping upwards, meaning we are in a valley/minima
 
+Note, we only say this is sufficient. This means **$f'(x) = 0$ and $f''(x) > 0$** $\implies$ **100% sufficient for a _local_ minimum** (lowest point in its immediate neighborhood). 
 
+**Local $\to$ Global:** To know if that valley is the **global** minimum across the entire function, you either need **convexity** (which guarantees only one bowl exists) or you have to compare all local minima and boundary points.
+
+The gradient and the derivative is local information. It's information about exactly where you are. It doesn't give you global information.
+
+Finding the global minima of functions that are non-trivial, like neural networks, is what's known as an NP hard problem in the general case.
 
 ---
 ## Vector Calculus
@@ -247,6 +257,22 @@ What if we want the steepness along a diagonal direction, such as $\underline{v}
 * **The Gradient ($\nabla f$):** Stacking all partial derivatives into a single column vector gives the **gradient** (read "nabla $f$"), which maps $\nabla f : \mathbb{R}^2 \to \mathbb{R}^2$ and points in the direction of steepest ascent: 
 $$\nabla f(x_1, x_2) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1}(x_1, x_2) \\[1em] \dfrac{\partial f}{\partial x_2}(x_1, x_2) \end{bmatrix}$$
 * **Directional Derivative:** Taking the dot product of the gradient with a direction vector $\underline{v}$ gives the rate of change along $\underline{v}$ (note: divide $\underline{v}$ by $\|\underline{v}\|$ for the true unit-step slope):  $$\langle \nabla f, \underline{v} \rangle = \underline{v}^T \nabla f$$
+> The succinct understand here is that instead of having to slice a 3d surface in infinitely many diagonal directions and compute a brand-new derivative for every possible angle $\underline{v}$, you only ever need to compute **$n$ partial derivatives** (one for each coordinate axis, e.g., $x_1$ and $x_2$). Once you have those $n$ numbers, they act as a complete "basis" for slope at that point—letting you calculate the slope in **any** direction $\underline{v}$ across the entire $360^\circ$ compass using a single dot product.
+> 
+> Without this property, finding the downhill direction in a 1,000-variable optimisation problem (or a 1-million-parameter neural network) would be impossible—you would have to test millions of random compass directions at every single step just to see which way goes downhill.
+> 
+> 1. **Compute $n$ axis slopes once:** You compute $\nabla f(\underline{x})$ (which automatic differentiation does in a single pass).
+> 2. **Know every direction simultaneously:** That single vector $\nabla f(\underline{x})$ instantly encodes the slope in _every_ direction $\underline{v}$ via $\nabla f(\underline{x}) \cdot \underline{v}$.
+> 3. **Steepest direction is free:** By the geometry of the dot product ($\nabla f \cdot \underline{v} = \Vert{}\nabla f\Vert{}\Vert{}\underline{v}\Vert{}\cos\theta$), the dot product is maximised when $\underline{v}$ points in the **exact same direction as $\nabla f$** ($\theta = 0^\circ$), and minimised when $\underline{v}$ points in the **exact opposite direction, $-\nabla f$** ($\theta = 180^\circ$). So you don't even have to search for the steepest downhill path—$-\nabla f(\underline{x})$ hands it to you directly.
+
+Note, I think this still assumes that $v$ is small, i.e. it is analogous to small df moves. 
+$$= \begin{bmatrix} 3 & 1 \end{bmatrix} \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\[1em] \dfrac{\partial f}{\partial x_2} \end{bmatrix}$$
+
+$$\nabla f(x) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1}(x) \\ \dfrac{\partial f}{\partial x_2}(x) \\ \vdots \end{bmatrix}$$
+First-Order Linear Approximation (General Directional Derivative Formula)
+$$f(x + v) \approx f(x) + \langle \nabla f(x), v \rangle$$
+- Angle brackets is another way to write dot product
+
 ---
 ### 5. Finding the Flat Bottom (First-Order Optimality Condition) 
 On a multivariable surface, being at a **flat bottom** means the slope must be zero in **every** possible direction $\underline{v}$: $$\langle \nabla f, \underline{v} \rangle = \begin{bmatrix} v_1 & v_2 \end{bmatrix} \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\[1em] \dfrac{\partial f}{\partial x_2} \end{bmatrix} = 0 \qquad \forall\, \underline{v}$$ The only way this dot product equals zero for *every* direction $\underline{v}$ is if **every single partial derivative is zero**—meaning the gradient itself is the zero vector: $$\nabla f(\underline{x}) = \underline{0}$$
@@ -284,7 +310,85 @@ $$J(\underline{x}) = \begin{bmatrix}
 * **Moving across columns ($\rightarrow$):** You change which **input variable** ($x_1, x_2, \dots, x_n$) you differentiate with respect to.
 * **Moving down rows ($\downarrow$):** You move through the different **output functions** ($f_1, f_2, \dots, f_m$).
 
+---
+##### 7. Second Derivatives in Multiple Dimensions: The Hessian & Eigenvalues
+In 1D, stopping at $f'(x) = 0$ wasn't enough—we needed $f''(x) > 0$ to confirm we were in a valley rather than on a peak. In multiple dimensions, stopping at $\nabla f(\underline{x}) = \underline{0}$ has the exact same problem: you could be at a **local minimum**, a **local maximum**, or a **saddle point** (curving up in one direction like a valley, and down in another like a Pringle chip).
+###### The Hessian Matrix ($H$)
+Because the gradient $\nabla f(\underline{x})$ is a vector-valued function ($\mathbb{R}^n \to \mathbb{R}^n$), taking its **Jacobian** gives an $n \times n$ symmetric matrix of all second-order partial derivatives, called the **Hessian matrix**:
 
+$$H(\underline{x}) = \nabla^2 f(\underline{x}) = \begin{bmatrix} 
+\dfrac{\partial^2 f}{\partial x_1^2} & \dfrac{\partial^2 f}{\partial x_1 \partial x_2} & \cdots & \dfrac{\partial^2 f}{\partial x_1 \partial x_n} \\[1.2em] 
+\dfrac{\partial^2 f}{\partial x_2 \partial x_1} & \dfrac{\partial^2 f}{\partial x_2^2} & \cdots & \dfrac{\partial^2 f}{\partial x_2 \partial x_n} \\[0.8em] 
+\vdots & \vdots & \ddots & \vdots \\[0.8em] 
+\dfrac{\partial^2 f}{\partial x_n \partial x_1} & \dfrac{\partial^2 f}{\partial x_n \partial x_2} & \cdots & \dfrac{\partial^2 f}{\partial x_n^2} 
+\end{bmatrix}$$
+
+*(For smooth functions, mixed partials are equal—$\frac{\partial^2 f}{\partial x_1 \partial x_2} = \frac{\partial^2 f}{\partial x_2 \partial x_1}$—so $H$ is symmetric, $H = H^T$.)*
+
+###### Curvature in Any Direction ($\underline{v}^T H \underline{v}$) & Eigenvalues
+Extending the 2nd-order Taylor expansion to vectors around a stationary point ($\nabla f(\underline{x}) = \underline{0}$) shows how the function changes when we take a small step $\underline{v}$:
+$$f(\underline{x} + \underline{v}) \approx f(\underline{x}) + \underbrace{\nabla f(\underline{x})^T \underline{v}}_{=\,0} + \frac{1}{2}\underline{v}^T H(\underline{x}) \underline{v}$$
+Notice that the curvature term $\underline{v}^T H \underline{v}$ is a **quadratic form**! To be at a true local minimum, the surface must curve **upward** ($\underline{v}^T H \underline{v} > 0$) in **every** possible direction $\underline{v} \neq \underline{0}$.
+
+Rather than testing infinitely many directions $\underline{v}$, we inspect the **eigenvalues** ($\lambda_1, \lambda_2, \dots, \lambda_n$) of $H$ (which represent the curvature along the surface's principal axes):
+
+| Eigenvalues of $H(\underline{x})$ at $\nabla f(\underline{x}) = \underline{0}$ | Matrix Definiteness | Geometric Shape | Classification |
+| :--- | :--- | :--- | :--- |
+| **All $\lambda_i > 0$** (all strictly positive) | **Positive Definite** ($\underline{v}^T H \underline{v} > 0$) | Upward bowl in every direction | **Local Minimum** |
+| **All $\lambda_i < 0$** (all strictly negative) | **Negative Definite** ($\underline{v}^T H \underline{v} < 0$) | Downward dome in every direction | **Local Maximum** |
+| **Mix of $\lambda_i > 0$ and $\lambda_i < 0$** | **Indefinite** | Curves up in some directions, down in others | **Saddle Point** |
+| **Some $\lambda_i = 0$** (none wrong sign) | **Semi-Definite** | Flat valley/ridge along zero-eigenvalue axis | **Inconclusive** (requires higher-order check) |
+
+> **Connecting Everything Together (1D $\to$ Multivariable $\to$ Quadratic Programs):**
+> * **1D Second Derivative Test:** $f'(x) = 0$ and $f''(x) > 0 \implies$ local minimum.
+> * **Multivariable Second Derivative Test:** $\nabla f(\underline{x}) = \underline{0}$ and all eigenvalues of $H(\underline{x}) > 0$ ($H$ is positive definite) $\implies$ local minimum.
+> * **Link to Quadratic Programs:** For a pure quadratic form $f(\underline{x}) = \frac{1}{2}\underline{x}^T Q \underline{x} + \underline{c}^T \underline{x}$ (with symmetric $Q$), the Hessian is simply $H(\underline{x}) = Q$. That is why a QP is **convex** (has a single global bowl) whenever $Q$ has no negative eigenvalues!
+
+---
+###### Worked Example: Hessian & Second Derivative Test
+Consider the bowl-shaped function from earlier:
+
+$$f(\underline{x}) = x_1^2 + 3x_2^2, \qquad \underline{x} = \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
+
+1. **First Derivative (Gradient Vector $\nabla f$):**
+   Differentiating with respect to each variable gives a $2$-output vector:
+   $$\nabla f(\underline{x}) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\[1em] \dfrac{\partial f}{\partial x_2} \end{bmatrix} = \begin{bmatrix} 2x_1 \\ 6x_2 \end{bmatrix}$$
+   Setting $\nabla f(\underline{x}) = \underline{0}$ gives the stationary point $(x_1, x_2) = (0, 0)$.
+
+2. **Second Derivative (Hessian Matrix $\nabla^2 f$):**
+   Taking the Jacobian of the gradient vector gives the $2 \times 2$ matrix of second partial derivatives:
+   $$H(\underline{x}) = \nabla^2 f(\underline{x}) = \begin{bmatrix} \dfrac{\partial^2 f}{\partial x_1^2} & \dfrac{\partial^2 f}{\partial x_1 \partial x_2} \\[1em] \dfrac{\partial^2 f}{\partial x_2 \partial x_1} & \dfrac{\partial^2 f}{\partial x_2^2} \end{bmatrix} = \begin{bmatrix} 2 & 0 \\ 0 & 6 \end{bmatrix}$$
+
+3. **Eigenvalue & Contour Plot Check at $(0, 0)$:**
+   * Because $H(0, 0)$ is diagonal, its eigenvalues are simply its diagonal entries: **$\lambda_1 = 2$** and **$\lambda_2 = 6$**.
+   * Both eigenvalues are strictly positive ($2 > 0$ and $6 > 0$), so $H$ is **positive definite** and $(0, 0)$ is a confirmed **local (and global) minimum**.
+   * **Geometric link to the contour plot:** Because $\lambda_2 = 6 > \lambda_1 = 2$, the bowl rises three times as steeply along the $x_2$-axis as along the $x_1$-axis—which is why the contour ellipses appear squished vertically along $x_2$ and stretched horizontally along $x_1$.
+
+---
+###### Worked Example 2: Saddle Points & Non-Constant Hessians
+Consider the non-convex function:
+$$f(x, y) = y^3 + xy^2 - 4x$$
+1. **Find Stationary Points ($\nabla f = \underline{0}$):**
+$$\nabla f(x, y) = \begin{bmatrix} y^2 - 4 \\ 3y^2 + 2xy \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}$$
+   * Top row: $y^2 - 4 = 0 \implies y = \pm 2$.
+   * Bottom row ($3y^2 + 2xy = 0$):
+     * When $y = -2 \implies 12 - 4x = 0 \implies x = 3$, giving **$(3, -2)$**.
+     * When $y = 2 \implies 12 + 4x = 0 \implies x = -3$, giving **$(-3, 2)$**.
+
+2. **Compute & Evaluate the Hessian ($\nabla^2 f$):**
+   Unlike a pure quadratic bowl, this Hessian varies with $(x, y)$ and has non-zero off-diagonal mixed partials:
+$$H(x, y) = \begin{bmatrix} 0 & 2y \\ 2y & 6y + 2x \end{bmatrix}$$
+   * **At $(3, -2)$:** $H(3, -2) = \begin{bmatrix} 0 & -4 \\ -4 & -6 \end{bmatrix}$
+   * **At $(-3, 2)$:** $H(-3, 2) = \begin{bmatrix} 0 & 4 \\ 4 & 6 \end{bmatrix}$
+
+3. **Classify via Eigenvalues ($\det(H) = \lambda_1 \lambda_2$):**
+   At both points, $\det(H) = 0 - 16 = -16 < 0$. Because the product $\lambda_1 \lambda_2$ is negative, the eigenvalues have **mixed signs** ($\lambda_1 > 0$ and $\lambda_2 < 0$), proving that **both stationary points are saddle points** and no local minimum exists.
+
+> Check Eigenvalues via the Determinant Shortcut ($\det(H) = \lambda_1 \lambda_2$)
+> For any $2 \times 2$ matrix, the **determinant equals the product of the two eigenvalues** ($\det(H) = \lambda_1 \cdot \lambda_2$):
+> - **At $(3, -2)$:** $\det(H) = (0)(-6) - (-4)(-4) = \mathbf{-16 < 0}$
+> - **At $(-3, 2)$:** $\det(H) = (0)(6) - (4)(4) = \mathbf{-16 < 0}$
+> Because $\lambda_1 \cdot \lambda_2 = -16 < 0$ at both points, **one eigenvalue must be positive ($\lambda_1 > 0$) and one must be negative ($\lambda_2 < 0$)**. This proves both points are **saddle points**—and because $f(x, y)$ has no other stationary points, this function has **no local or global minimum anywhere** (it falls off to $-\infty$ along the ridges shown in the 3D plot).
 
 
 
@@ -797,3 +901,53 @@ After these, the notebooks set are for for the rest of the course (weeks 7, 8, 9
 ---
 # Cheatsheet
 
+
+
+# 3B1B
+"Let's take a look at the formal definition of the derivative. As a reminder, when you have some function $f(x)$, to think about the derivative at a particular input, maybe $x=2$ , you start by imagining nudging that input by some tiny $dx$ , and looking at the resulting change to the output, $df$"
+
+"The ratio df/dx, which can nicely be thought of as the rise-over-run slope between the starting point on the graph and the nudged point, is almost what the derivative is. The actual derivative is whatever this ratio approaches as dx approaches 0."
+$$\frac{df}{dx}(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}$$
+"righthand side is the formal definition of a derivative"
+
+"nothing about this righthand side references the paradoxical idea of an "infinitely small" change. The point of limits is to avoid that."
+
+"This value $h$ is the exact same thing as the "$dx$"
+
+"the reason people introduce a new variable name into this formal definition, rather than just using $dx$ , is to be clear that these changes to the input are ordinary numbers that have nothing to do with infinitesimals."
+
+Infinitesimals are quantities formally defined in the hyperreal number system to solve calculus type problems. Defining the operations and properties of these infinitely small, but non-zero quantities, essentially treating them like entities, can be used to define the dual number system and evaluate the derivatives of functions programmatically.
+
+Start by taking a close look at the exponent term $2^{t+dt}$ in the numerator. A core property of exponentials is that you can break this up as $2^t * 2^{dt}$. That really is the most important property of exponents; if you add two values in the exponent, you can break up the output as a product of some kind. This is what lets you relate additive ideas, like tiny steps in time, to multiplicative ideas, like rates and ratios.
+
+##### "What's so special about Euler's number $e$?"
+3Blue1Brown’s video _"What's so special about Euler's number $e$?"_ (from the _Essence of Calculus_ series) reframes $e$ not as a random constant from compound interest, but as **the natural base that makes calculus clean**.
+
+##### 1. The Core Property of Exponential Functions
+Consider functions of the form $f(t) = b^t$ (such as $2^t$, $3^t$, or $10^t$), which model processes where the **rate of change is proportional to the current amount** (e.g., population growth, radioactive decay, or continuously compounding interest).
+
+Using the limit definition of a derivative, $\frac{\mathrm{d}}{\mathrm{d}t}(b^t)$ simplifies to:
+$$\frac{\mathrm{d}}{\mathrm{d}t}(b^t) = b^t \cdot \left(\lim_{\mathrm{d}t \to 0} \frac{b^{\mathrm{d}t} - 1}{\mathrm{d}t}\right)$$
+That bracketed limit is just a constant multiplier that depends solely on the base $b$:
+- For $b = 2$, the derivative is roughly $0.6931 \cdot 2^t$.
+- For $b = 8$, the derivative is roughly $2.0794 \cdot 8^t$.
+---
+##### 2. Defining $e$ Through Calculus (Not Compound Interest)
+$e$ ($\approx 2.71828$) is defined as the unique base where that proportionality constant equals $1$.
+
+Because the constant is $1$, $f(t) = e^t$ is the **only non-zero function that is its own derivative**:
+$$\frac{\mathrm{d}}{\mathrm{d}t}(e^t) = e^t$$
+Geometrically, at any point $(t, e^t)$ on the graph, the **height of the curve**, the **slope of the tangent line**, and the **area under the curve** from $-\infty$ to $t$ are all identical ($e^t$).
+
+---
+##### 3. Why Every Other Exponential Uses $e$
+When you see expressions like $e^{ct}$ (for instance, $e^{0.05t}$ in continuous interest or $e^{-kt}$ in cooling), the exponent multiplier $c$ comes directly from the **Chain Rule**:
+
+$$\frac{\mathrm{d}}{\mathrm{d}t}\left(e^{ct}\right) = c \cdot e^{ct}$$
+Even when a function is written with a different base—like $2^t$—calculus rewrites it in base $e$ using the natural logarithm ($2^t = e^{\ln(2)t}$) so the Chain Rule immediately reveals where that mysterious $0.6931$ came from: it is $\ln(2)$.
+
+---
+### 4. Connection to Compound Interest (Why the Textbook Formula Works)
+- Standard textbooks often define $e$ via $\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n$.
+- Grant Sanderson shows this is just a side effect of the calculus property: continuous compounding at a $100\%$ growth rate means your money grows at a rate equal to its current value ($\frac{\mathrm{d}M}{\mathrm{d}t} = 1 \cdot M$), whose solution is $M(t) = e^t$—meaning after $t = 1$ year, your money has multiplied by $e^1 = e$.
+---

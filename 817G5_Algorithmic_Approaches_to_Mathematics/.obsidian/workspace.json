@@ -6,19 +6,41 @@
       {
         "id": "e2ec3faefb3a356b",
         "type": "tabs",
+        "dimension": 50,
         "children": [
           {
-            "id": "f9f4ef901401f653",
+            "id": "b31f563229ba7a8a",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Weeks/Week_7/Optimisation_1.md",
+                "file": "Weeks/Week_8/Optimisation_2.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Optimisation_1"
+              "title": "Optimisation_2"
+            }
+          }
+        ]
+      },
+      {
+        "id": "2ce932d9d6fcb63b",
+        "type": "tabs",
+        "dimension": 50,
+        "children": [
+          {
+            "id": "7d84e6acc0686883",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Weeks/Week_8/Optimisation_2.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Optimisation_2"
             }
           }
         ]
@@ -189,11 +211,14 @@
       "bases:Create new base": false
     }
   },
-  "active": "f9f4ef901401f653",
+  "active": "7d84e6acc0686883",
   "lastOpenFiles": [
+    "Weeks/Week_8/Files/Vector calculus week 8.pdf",
     "Weeks/Week_8/Optimisation_2.md",
-    "Homepage.md",
+    "Weeks/Week_8/Files/Screenshots/Screenshot 2026-12-16 at 20.49.27.png",
+    "Weeks/Week_7/Optimisation_1.md",
     "TODO.md.md",
+    "Homepage.md",
     "General_Maths",
     "General_Maths/Mathematics.md",
     "Abstract.md",
@@ -201,7 +226,6 @@
     "Weeks/Week_6/Files/Calculus_cheatsheet.pdf",
     "Weeks/Week_6/Calculus.md",
     "Weeks/Week_7/Files/Calculus2_cheatsheet.pdf",
-    "Weeks/Week_7/Optimisation_1.md",
     "Weeks/Week_7/Files/Screenshots/partial derivative using the cross section like on a contour plot to climb across using a partial derivative.md",
     "Weeks/Week_7/Files/Screenshots/cross section where we keep x_2 fixed and vary x_1 to change theouptut f(x_1n).md",
     "Weeks/Week_7/Files/Screenshots/contour plot with a cross function line at x_2 = n.md",
@@ -216,12 +240,10 @@
     "Weeks/Week_7/Files/Screenshots/3d_2_vars.png",
     "Weeks/Week_7/Files/Screenshots/Pasted image 20261127161756.png",
     "Weeks/Week_7/Files/Screenshots/Pasted image 20261127183706.png",
-    "Weeks/Week_8/Files/Vector calculus week 8.pdf",
     "Weeks/Week_8/Files/Screenshots",
     "Weeks/Week_8/Files/Lab",
     "Weeks/Week_5/Linear_Algebra_3.md",
     "Weeks/Week_6/Files/cascading_number_line.png",
-    "Weeks/Week_6/Files/product_rule_geometric.png",
     "Weeks/Week_1/Linear_Algebra_1.md",
     "Weeks/Week_2/Programming.md",
     "Weeks/Week_3/Linear_Algebra_2.md",
