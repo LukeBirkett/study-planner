@@ -457,16 +457,32 @@ Because you already fixed your signature length $m = b \times r$, picking $t$ fi
 
 ---
 # Lab
-#### Notebook
-
+#### Notebook (MapReduce)
+##### **1. Programming Model vs. Parallel Execution**
+**MapReduce is a logical paradigm**, not inherently parallel. It structures computation into three universal steps:
+1. **Map:** Transform each independent input item into `(key, value)` pairs.
+2. **Shuffle / Group by Key:** Collect all values that share the same `key` together.
+3. **Reduce:** Aggregate each key's list of values into the final output.
+**Parallelism is an execution choice.** Because each `map` and `reduce` task operates independently without sharing state, the exact same logic can run sequentially on a single core or in parallel across multiple CPU cores or a distributed cluster.
+##### 2. Generic Framework vs. Task-Specific Logic
+- The MapReduce engine itself (like `map_reduce()` or `map_reduce_parallel()`) is **generic**—it handles looping, grouping by key, and managing worker pools.
+- **Compartmentalization happens in your `mapper` and `reducer` functions.** You define the independent unit of work in `mapper` and the aggregation boundary via your choice of `key`. Once expressed this way, you never need to rewrite the underlying engine to solve a new problem (word count, matrix multiplication, etc.).
+##### 3. Practical Parallelism & Overhead Trade-offs
+- **Process spawning and IPC (pickling) are expensive.** Moving data between separate worker processes requires serializing inputs and intermediate results, sending them across inter-process pipes, and reconstructing them.
+- **When parallelism hurts:** On small datasets, the overhead of creating processes and copying data far outweighs the actual computation time—making a simple sequential loop much faster than a multi-process pool (even with only 1 worker per stage).
+- **Optimal worker count:** For CPU-bound tasks, performance typically peaks near the machine's physical core count; adding extra workers beyond that introduces context-switching and management overhead that slows execution down.
+##### 4. Python `multiprocessing` Constraints
+Because Python's `multiprocessing.Pool` must serialize (**pickle**) functions and data to share them across worker processes:
+- Mappers and reducers must return standard **lists** instead of using `yield` **generators**.
+- Worker functions generally need to live in an importable `.py` module (e.g., `defs.py`) rather than inside a Jupyter notebook cell.
 ---
 #### Exam
 Option 1: Question 2 from the following paper, on sorting algorithms, time complexity calculations and the time-space trade-off.
-- [[ads1-1920.pdf]]
-- [[ADS_Jan2020_solutions.pdf]]
+- [[Week/Week_7/Files/Exam/ads1-1920.pdf]]
+- [[Week/Week_7/Files/Exam/ADS_Jan2020_solutions.pdf]]
 ---
 Option 2: Question 1 from the following paper, on processes, heaps and threads
 - [[ADS_2026_2 (1).pdf]]
-- [[ADS_2026_solutions2.pdf]]
+- [[Week/Week_6/Files/Exam/ADS_2026_solutions2.pdf]]
 ---
 # Readings

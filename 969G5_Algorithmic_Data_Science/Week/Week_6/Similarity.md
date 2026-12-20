@@ -337,8 +337,8 @@ For an algorithm with a different complexity class, `total_size` simply gets rep
 ---
 ### Exam Practice
 - Exam Practice, **Question 2(a)-(e)** from this past exam paper:
-	- [[ADS_2026_2.pdf]]
-	- [[ADS_2026_solutions2.pdf]]
+	- [[Week/Week_6/Files/Exam/ADS_2026_2.pdf]]
+	- [[Week/Week_6/Files/Exam/ADS_2026_solutions2.pdf]]
 
 ---
 # Readings

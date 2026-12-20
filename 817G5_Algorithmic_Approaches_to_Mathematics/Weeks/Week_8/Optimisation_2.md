@@ -26,7 +26,6 @@ Then we'll be asking how we can turn a equality-constrained optimisation problem
 - [Khan - Lagrange multiplier](https://www.khanacademy.org/math/multivariable-calculus/applications-of-multivariable-derivatives/constrained-optimization/a/lagrange-multipliers-single-constraint)
 - [Khan - A worked example of using the Lagrange multiplier to solve a practical optimisation problem](https://www.khanacademy.org/math/multivariable-calculus/applications-of-multivariable-derivatives/lagrange-multipliers-and-constrained-optimization/v/lagrange-multiplier-example-part-1)
 - [Summary of Autodiff](https://jingnanshi.com/blog/autodiff.html)
-
 ---
 # Lecture
 Start the lecture with a bit of a reflection and revisit on the previous week (or 2). These had a lot of information that can be difficult to digest. The purpose of this lecture is to digest the learn information a little further before moving onto the next topic(s). 
@@ -65,13 +64,6 @@ We are going to look over automatic differentiation. This is a nice and easy way
 	- [[#5. The Lagrangian Function (Turning It Into an Unconstrained Problem)]]
 		- [[#Taking the Gradient of $ mathcal{L}$]]
 		- [[#Why Setting $ nabla mathcal{L}( mathbf{x}, lambda) = mathbf{0}$ Works]]
-
-
-
-
-
-
-
 ---
 ## How to Solve Maths Problems?
 Given the problem $x^* = arg min_x f(x)$ the traditional school approach would be to derive some sort of formula to give us the answer. However, in 99% of real life this is not an option. There are some parameters of constraints that mean we cannot do this. The approach we need to take is to guess, use a formula to improve the guess and repeat. This is how optimisation algorithms work, gradient descent being the most common algorithm. 

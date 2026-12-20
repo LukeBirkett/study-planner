@@ -4,17 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "6113f2177d9a6e75",
+        "id": "4364addab4285f9b",
         "type": "tabs",
         "children": [
           {
-            "id": "a3c9abff89ca72b0",
+            "id": "f361d13325c403b9",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "Week/Week_8/Networks.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "Networks"
             }
           }
         ]
@@ -185,23 +189,26 @@
       "bases:Create new base": false
     }
   },
-  "active": "a3c9abff89ca72b0",
+  "active": "f361d13325c403b9",
   "lastOpenFiles": [
+    "Week/Week_8/Files/lecture 8.pdf",
+    "Week/Week_8/Networks.md",
+    "Week/Week_8/Files/Screenshots/GNalgo.png",
+    "Week/Week_8/Files/Screenshots/betweenness.png",
+    "Week/Week_8/Files/Screenshots/graphy.png",
+    "Exams/ADS_Jan2020_solutions.pdf",
+    "Exams/ADS_2026_1.pdf",
+    "Exams/ADS_AugSep_2020-solutions.pdf",
+    "Exams/ads2-1920.pdf",
+    "Exams/ads1-1920.pdf",
+    "Exams/ADS_2026_solutions2.pdf",
+    "Exams/ADS_2026_2.pdf",
+    "Exams/ADS_2026_solutions1.pdf",
+    "Exams/assessed topic list.pdf",
     "Week/Week_7/Space.md",
-    "Week/Week_6/Files/Exam/ADS_2026_solutions2.pdf",
-    "Week/Week_7/Files/Exam/ADS_2026_2 (1).pdf",
-    "Week/Week_7/Files/Exam/ads1-1920.pdf",
-    "Week/Week_7/Files/Exam/ADS_Jan2020_solutions.pdf",
-    "Week/Week_7/Files/Lab/Week 8 Lab/__pycache__/defs.cpython-313.pyc",
-    "Week/Week_7/Files/Lab/Week 8 Lab/__pycache__",
-    "Week/Week_7/Files/Lab/Week 8 Lab/timemachine.txt",
-    "Week/Week_7/Files/Lab/Week 8 Lab/defs.py",
-    "Week/Week_7/Files/Lab/Week 8 Lab/Week 8 Lab.ipynb",
-    "Week/Week_7/Files/Lab/Week 8 Lab",
     "Week/Week_6/Similarity.md",
     "Week/Week_10/Database.md",
     "Week/Week_9/PageRank, Cluster, Matrix.md",
-    "Week/Week_8/Networks.md",
     "Week/Week_7/Files/Untitled.md",
     "Week/Week_5/Distributed_Computation.md",
     "Week/Week_5/Files/Screenshots/encryption.png",
