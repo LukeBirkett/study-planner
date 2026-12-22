@@ -179,13 +179,9 @@ DFS-visit(u):
 ```
 
 1. **`colour[u] = grey`** Marks the current node `u` as **discovered and currently active**. We haven't finished exploring everything reachable from `u` yet—it's sitting on the recursion call stack.
-   
 2. **`for each v in Adj[u]:`** Looks at every neighbour `v` directly connected to `u`.
-   
 3. **`if colour[v] == white:`** Only explores neighbours we have **never visited before**. (If `v` is `grey` or `black`, we skip it to avoid infinite loops/cycles).
-   
 4. **`d[v] = d[u] + 1` and `π[v] = u`** Records that `v` is one step further along the current path from `u`, and that `u` is `v`'s parent/predecessor (`π`).
-   
 5. **`DFS-visit(v)` (The key difference!)** Instead of putting `v` into a queue to check later, DFS **immediately pauses** its `for` loop on `u` and dives straight into `v`. It keeps plunging deeper and deeper along one single path until it hits a dead end (a node with no `white` neighbours left).
    
 6. **`colour[u] = black`** Only once the `for` loop finishes—meaning every neighbour of `u` (and everything reachable from them) has been completely explored—does `u` get marked **finished (`black`)**. Execution then returns to `u`'s parent to finish its paused `for` loop.
@@ -199,6 +195,8 @@ DFS-visit(u):
  Even though both BFS and DFS are $O(V)$ worst-case space, they behave very differently depending on the shape of the graph:
  - **BFS** stores an entire _layer_ in its queue at once. On a wide, branching tree (like a chess game tree), a single level can hold millions of nodes—blowing up RAM fast.
  - **DFS** only stores the **current path** from the root to the active node on the call stack. On a wide tree of depth $h$, it only needs $O(h)$ memory (e.g., 20 frames instead of millions of queued nodes).
+
+> DFS distances do not encode the shortest path, instead it captures the depth of node $v$ (source). It tell us what is reachable through the colour black. It also guarantees us a route of source to leaf, even if it is not the most efficient - this is good for route finding. 
 
 ---
 ## Dijkstra's Algorithm
@@ -309,6 +307,9 @@ Label each node with the number of shortest paths from `A` to that node. The roo
 - `paths[C] = paths[A] = 1`
 - `paths[D] = paths[B] + paths[C] = 1 + 1 = 2`
 - `paths[E] = paths[D] = 2`
+
+> This value is used only for the denominator when splitting credit
+
 ---
 #### Step 3: Push Credit Back Up the Tree (Bottom-Up)
 The final step of the algorithm traverses the network starting from the leafs (the furthest nodes from the start node). Every node gets a credit representing **1 unit for itself + all credit flowing up from the edges below it**. Every edge going _up_ to a parent gets a share of the node's credit proportional to **how many shortest paths went through that parent**.
@@ -378,16 +379,89 @@ As you cut the highest-scoring bridge edges, the graph splits apart into separat
 ---
 # Lab
 ### Notebook
+### Graph Representation
+- **Adjacency List (Dictionary):** Maps each node (vertex) to a list of its directly connected neighbours.
+- **Weighted Graphs:** Store `(neighbour, weight)` tuples instead of just neighbour names.
+---
+### Breadth-First Search (BFS)
+- **Purpose:** Finds the shortest paths (fewest hops) from a single `source` node in an **unweighted** graph.
+- **Core Mechanism:** Uses a standard **FIFO queue** to explore layer by layer, plus three tracking dictionaries:
+    - `colour`: tracks state (`white` = unvisited, `grey` = discovered/in queue, `black` = finished).
+    - `distance`: stores hop count from the source (assumes every edge costs `1`).
+    - `predecessor` ($\pi$): records the previous node on the shortest path.
+- **Reconstructing Paths:** Start at the target node and walk backwards through the `predecessor` dictionary until reaching the source, then reverse the list
+- **All-Pairs Questions (e.g., distance $> n$):** Simply re-run BFS using each node as the source once (skipping duplicate pairs in undirected graphs).
+#### BFS Complexity
+**BFS for 1 source node:** **$O(V + E)$**
+- $O(V)$ to initialize the tracking dictionaries (`colour`, `d`, `π`) and enqueue/dequeue each reachable vertex at most once.
+- $O(E)$ to scan all adjacency lists across the run (each edge is checked once in a directed graph, or twice in an undirected graph).
 
+**Re-running BFS across all $V$ nodes (e.g., for all-pairs shortest paths or Girvan-Newman):** **$O(V(V + E))$** (which expands to **$O(V^2 + VE)$**).
+- We are just running **$O(V + E)$**,  $V$ times
+$$V \times O(V + E) = O(V^2 + VE)$$
+##### How That Simplifies by Graph Shape
+- **Sparse graph ($E \approx V$):** $O(V(V + V)) = \mathbf{O(V^2)}$
+- **Dense/fully connected graph ($E \approx V^2$):** $O(V(V + V^2)) = \mathbf{O(V^3)}$
+---
+### Dijkstra's Algorithm
+**Purpose:** The **weighted** generalisation of BFS—finds shortest paths from a single `source` when edges have **non-negative** weights.
 
+Key Differences from BFS:
+- Replaces the FIFO queue with a **priority queue** (ordered by lowest current distance) so the cheapest unvisited node is always extracted next (`extractmin`).
+- Drops `colour` tracking because a node can be revisited/updated if a cheaper route is discovered later.
+- **Edge Relaxation:** When visiting node `u`, check each neighbour `v`; if going through `u` yields a smaller total distance than `distance[v]`, update `distance[v]`, set `predecessor[v] = u`, and re-insert/update `v` in the priority queue.
+- **Finalisation Guarantee:** Once the minimum-distance item is extracted from the queue and marked `completed`, its distance cannot be improved (because negative weights are disallowed).
 
+> To clarify, there are two sources of "distances" whens working with Dijkstra. We have the weighted values within the network itself which are the distances between nodes. But we are maintaining and producing a dictionary of distances from each element to a source node. When looking at edge relaxation we are combining the two sources. Say we are looking at the connections from node U, if it connects to node D, we compare node D's distance from the Source S to Node U's distance from S + the weight value between U and D. It is lower, we update node D's distance to U + Edge weight and update the predecessor of D to U. 
 
+---
+### Priority Queue & Time Complexity Trade-offs
+Dijkstra's total runtime is a budget of:
+$$\text{Init } O(V) + V \cdot T_{\text{extractmin}} + \text{Edge scans } O(E) + E \cdot T_{\text{insert/update}}$$
+
+|**Priority Queue Type**|**extractmin()**|**insert() / Update**|**Overall Dijkstra Time**|**Best For**|
+|---|---|---|---|---|
+|**Naive Sorted List**|$O(V)$|$O(V)$|$O(V^2 + EV)$|Small graphs; simple to write, but slow due to linear scans & list slicing/copying.|
+|**Binary Heap**|$O(\log V)$|$O(\log V)$|$O((V + E)\log V)$|Large/sparse graphs ($E \approx V$).|
+**Why Binary Heaps Give $O(\log V)$:** A binary heap is a **complete binary tree** (levels filled left-to-right), which forces its height to stay $\lfloor \log_2 V \rfloor$ instead of degenerating into a line. Operations (`sift-up` / `sift-down`) only traverse one root-to-leaf path.
+
+**Dense vs. Sparse Note:** On sparse graphs, $O((V + E)\log V) \approx O(E \log V)$ is much faster than a naive list. On very dense graphs ($E \approx V^2$), $O(V^2 \log V)$ can actually perform slightly worse than an array-based $O(V^2)$ approach.
+
+---
+#### Naive list queue
+- `extractmin` is an $O(V)$ time complexity. An array is a contigous piece of memory. Slicing and creating a new variable means that the memory needs to be reallocated and given we are taking a slice of list of nodes, this scales by $V$.
+- `insert` is also $O(V)$ because its complexity scales by the number of nodes. It actually has 3 element which impact time complexity. Looping through the queue, slicing and reallocating new queuves to memory and calling `remove` which also loops through the queue. Technically this can reach upto $O(3V)$ but we drop the constant in Big O-Notation.
+- Also, the loop may only traverse all $V$ in the first iteration as elements are removed (or added in Dijkstra's). However, the rate that the list dwindles is fundementally thethered to $V$, hence, the time complexity scales with $V$ always.
+$$\text{Total} = \underbrace{O(V)}_{\text{init}} + \underbrace{V \cdot O(V)}_{\text{extractmin}} + \underbrace{O(E)}_{\text{edge scans}} + \underbrace{E \cdot O(V)}_{\text{insert on relax}} = O(V^2 + EV)$$
+- Setup of $O(V)
+- The queue init only has 1 item, the source, so its $O(1)$, nothing is being sorted
+- The while loop runs scaled to $O(V)$ but every call hits `extractmin()` so costs $O(V)$, so $V \times O(V) = O(V^2)$
+- The for loop is not a full nested loop of every edge $O(E)$, just the elements neighbours, but over the full run is $O(E)$. It scales by $u$ (element), therefore, is not mutlipied against the $O(V^2)$ like nested loops often are:
+- In Big-O analysis, you can only multiply loop counts as $A \times B$ when the inner loop takes $B$ steps on every single iteration of the outer loop.
+- Finally, insert() costs $O(V)$ per call, and it isn't multiplied by both loops—it's bounded by the total number of edge relaxations across the whole run, at most $O(E)$ times. So the total insert() cost is $E \times O(V) = O(EV)$.
+
+> With $O(V)$ per call, you get $O(V^2 + EV)$—which is dominated by $O(EV)$ on sparse/connected graphs and $O(V^2)$ on dense ones.
+
+---
+#### Binary Tree
+- `extractmin` is $O(\log V)$: Instead of slicing off index 0 and copying $n - 1$ elements, a binary heap pops the root (smallest element) and swaps the last element to the root, then "sifts down" along one branch of the tree. Because a complete binary tree of $V$ nodes has height $\approx \log_2 V$, rebalancing takes $O(\log V)$.
+- insert / priority update is $O(\log V)$: A binary heap does not scan the whole queue to find an insertion spot or call a linear remove(). New/updated entries are placed at the end and "sifted up" along a single tree path (or updated via decrease-key), taking $O(\log V)$.
+$$\text{Total} = \underbrace{O(V)}_{\text{init}} + \underbrace{V \cdot O(\log V)}_{\text{extractmin}} + \underbrace{O(E)}_{\text{edge scans}} + \underbrace{E \cdot O(\log V)}_{\text{insert / relax}} = O((V + E)\log V)$$
+
+> $O(V \log V + E \log V)$ factors to $O((V + E)\log V)$.
+
+- Setup is still $O(V)$: Initialising distance, predecessor, and completed is unchanged.
+- Queue init is still $O(1)$: Starting with just (source, 0) takes constant time.
+- While loop + extractmin() drops from $O(V^2)$ to $O(V \log V)$: Still $V$ extractions, just $\log V$ per pop instead of $V$.
+- Edge scans stay $O(E)$ overall: Still ragged per vertex u, summing to $O(E)$ total neighbor checks—not multiplied by $V$ at every step.
+- Relaxation updates drop from $O(EV)$ to $O(E \log V)$: At most $O(E)$ relaxations across the run, each costing $O(\log V)$ instead of $O(V)$.
+
+For sparse graphs (where $E$ is close to $V$), $O(E \log V)$ is a big speedup over $O(V^2)$ or $O(EV)$. On very dense graphs (where $E \approx V^2$), $O(V^2 \log V)$ can actually be slightly worse than an array-based $O(V^2)$ implementation.
 
 ---
 ### Exam Practice
-Breadth first search, depth first search and Dijkstra's algorithm: Paper [[Exams/ADS_2026_2.pdf|ADS_2026_2]] **Q3 (excluding part (iii) of (a), which we'll cover next week).**
-
-Girvan Newman Algorithm: Paper [[ADS_2026_1.pdf]], **Q3**.
-
+- Breadth first search, depth first search and Dijkstra's algorithm: Paper [[Exams/ADS_2026_2.pdf|ADS_2026_2]] **Q3 (excluding part (iii) of (a), which we'll cover next week).**
+---
+- Girvan Newman Algorithm: Paper [[ADS_2026_1.pdf]], **Q3**.
 ---
 # Readings

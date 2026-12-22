@@ -20,6 +20,30 @@
               "icon": "lucide-file",
               "title": "Networks"
             }
+          },
+          {
+            "id": "7e2f8c9d2e8d3a49",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "Exams/ADS_2026_1.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "ADS_2026_1"
+            }
+          },
+          {
+            "id": "4ba521e303318065",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "Exams/ADS_2026_solutions1.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "ADS_2026_solutions1"
+            }
           }
         ]
       }
@@ -83,8 +107,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 284.0335350036621,
-    "collapsed": true
+    "width": 284.0335350036621
   },
   "right": {
     "id": "039fe32ad248ae63",
@@ -191,21 +214,21 @@
   },
   "active": "f361d13325c403b9",
   "lastOpenFiles": [
-    "Week/Week_8/Files/lecture 8.pdf",
+    "Exams/ADS_2026_1.pdf",
+    "Week/Week_7/Space.md",
     "Week/Week_8/Networks.md",
+    "Exams/ADS_2026_solutions1.pdf",
+    "Exams/ADS_2026_2.pdf",
+    "Exams/ADS_2026_solutions2.pdf",
+    "Week/Week_8/Files/lecture 8.pdf",
     "Week/Week_8/Files/Screenshots/GNalgo.png",
     "Week/Week_8/Files/Screenshots/betweenness.png",
     "Week/Week_8/Files/Screenshots/graphy.png",
     "Exams/ADS_Jan2020_solutions.pdf",
-    "Exams/ADS_2026_1.pdf",
     "Exams/ADS_AugSep_2020-solutions.pdf",
     "Exams/ads2-1920.pdf",
     "Exams/ads1-1920.pdf",
-    "Exams/ADS_2026_solutions2.pdf",
-    "Exams/ADS_2026_2.pdf",
-    "Exams/ADS_2026_solutions1.pdf",
     "Exams/assessed topic list.pdf",
-    "Week/Week_7/Space.md",
     "Week/Week_6/Similarity.md",
     "Week/Week_10/Database.md",
     "Week/Week_9/PageRank, Cluster, Matrix.md",
